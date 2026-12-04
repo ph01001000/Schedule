@@ -100,7 +100,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Navigation tabs row: Only [1], [2], [3] */}
+      {/* Navigation tabs row: [1], [2], [3], [4], [5] */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap items-center gap-2" aria-label="Views">
           <button
@@ -115,6 +115,17 @@ export function Header({
           </button>
 
           <button
+            onClick={() => setActiveView('todos')}
+            className={`px-3 py-1 text-xs font-bold transition-none cursor-pointer border ${
+              activeView === 'todos'
+                ? 'bg-white text-black border-white'
+                : 'border-white/40 text-white/80 hover:border-white hover:text-white bg-black'
+            }`}
+          >
+            [2] _TODO_LIST
+          </button>
+
+          <button
             onClick={() => setActiveView('hierarchy')}
             className={`px-3 py-1 text-xs font-bold transition-none cursor-pointer border ${
               activeView === 'hierarchy'
@@ -122,7 +133,7 @@ export function Header({
                 : 'border-white/40 text-white/80 hover:border-white hover:text-white bg-black'
             }`}
           >
-            [2] _HIERARCHY_METRICS
+            [3] _HIERARCHY_METRICS
           </button>
 
           <button
@@ -133,7 +144,7 @@ export function Header({
                 : 'border-white/40 text-white/80 hover:border-white hover:text-white bg-black'
             }`}
           >
-            [3] _TASK_TIME_AUDIT
+            [4] _TASK_TIME_AUDIT
           </button>
 
           <button
@@ -144,7 +155,7 @@ export function Header({
                 : 'border-white/40 text-white/80 hover:border-white hover:text-white bg-black'
             }`}
           >
-            [4] _HABIT_STREAKS
+            [5] _HABIT_STREAKS
           </button>
         </nav>
 

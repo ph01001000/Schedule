@@ -8,8 +8,10 @@ export interface ShortcutAction {
 
 export interface ShortcutConfig {
   nav_tracker: string;
+  nav_todos: string;
   nav_hierarchy: string;
   nav_audit: string;
+  nav_habits: string;
   jump_today: string;
   prev_day: string;
   next_day: string;
@@ -30,8 +32,10 @@ export interface ShortcutConfig {
 export const DEFAULT_SHORTCUT_ACTIONS: ShortcutAction[] = [
   // Navigation & Days
   { id: 'nav_tracker', label: 'Switch to Timeline Tracker View', category: 'navigation', defaultKey: '1', displayDefault: '[1]' },
-  { id: 'nav_hierarchy', label: 'Switch to Hierarchy Metrics View', category: 'navigation', defaultKey: '2', displayDefault: '[2]' },
-  { id: 'nav_audit', label: 'Switch to Task Time Audit View', category: 'navigation', defaultKey: '3', displayDefault: '[3]' },
+  { id: 'nav_todos', label: 'Switch to To-Do List View', category: 'navigation', defaultKey: '2', displayDefault: '[2]' },
+  { id: 'nav_hierarchy', label: 'Switch to Hierarchy Metrics View', category: 'navigation', defaultKey: '3', displayDefault: '[3]' },
+  { id: 'nav_audit', label: 'Switch to Task Time Audit View', category: 'navigation', defaultKey: '4', displayDefault: '[4]' },
+  { id: 'nav_habits', label: 'Switch to Habit Streaks View', category: 'navigation', defaultKey: '5', displayDefault: '[5]' },
   { id: 'jump_today', label: 'Jump to Today', category: 'navigation', defaultKey: 't', displayDefault: '[T]' },
   { id: 'prev_day', label: 'Previous Day in Schedule', category: 'navigation', defaultKey: '[', displayDefault: '[' },
   { id: 'next_day', label: 'Next Day in Schedule', category: 'navigation', defaultKey: ']', displayDefault: ']' },
@@ -57,8 +61,10 @@ export const DEFAULT_SHORTCUT_ACTIONS: ShortcutAction[] = [
 
 export const DEFAULT_SHORTCUTS: ShortcutConfig = {
   nav_tracker: '1',
-  nav_hierarchy: '2',
-  nav_audit: '3',
+  nav_todos: '2',
+  nav_hierarchy: '3',
+  nav_audit: '4',
+  nav_habits: '5',
   jump_today: 't',
   prev_day: '[',
   next_day: ']',
@@ -83,6 +89,11 @@ export function getCustomShortcuts(): ShortcutConfig {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
+      // Migrate legacy 3-tab / 4-tab numeric defaults so [1]-[5] stay aligned with tabs
+      if (!parsed.nav_todos) {
+        if (parsed.nav_hierarchy === '2') parsed.nav_hierarchy = '3';
+        if (parsed.nav_audit === '3') parsed.nav_audit = '4';
+      }
       return { ...DEFAULT_SHORTCUTS, ...parsed };
     }
   } catch {

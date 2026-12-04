@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { TrackerView } from './components/TrackerView';
+import { TodoListView } from './components/TodoListView';
 import { HierarchicalMetricsView } from './components/HierarchicalMetricsView';
 import { TaskTimeAuditView } from './components/TaskTimeAuditView';
 import { HabitTrackerView } from './components/HabitTrackerView';
@@ -286,11 +287,12 @@ export default function App() {
         return;
       }
 
-      // Navigation: Tracker, Hierarchy, Audit, Habits
+      // Navigation: Tracker, Todos, Hierarchy, Audit, Habits
       if (isMatchingKey(e.key, shortcuts.nav_tracker)) setActiveView('tracker');
+      if (isMatchingKey(e.key, shortcuts.nav_todos)) setActiveView('todos');
       if (isMatchingKey(e.key, shortcuts.nav_hierarchy)) setActiveView('hierarchy');
       if (isMatchingKey(e.key, shortcuts.nav_audit)) setActiveView('task_audit');
-      if (e.key === '4') setActiveView('habits');
+      if (isMatchingKey(e.key, shortcuts.nav_habits)) setActiveView('habits');
 
       // Jump to Today
       if (isMatchingKey(e.key, shortcuts.jump_today)) {
@@ -400,6 +402,10 @@ export default function App() {
             />
           )}
 
+          {activeView === 'todos' && (
+            <TodoListView />
+          )}
+
           {activeView === 'hierarchy' && (
             <HierarchicalMetricsView
               history={history}
@@ -505,7 +511,7 @@ export default function App() {
             className="hover:underline cursor-pointer text-left text-white/90"
             title="Click to view all keyboard shortcuts (Hotkey: K)"
           >
-            HOTKEYS: [1] TRACKER  [2] HIERARCHY  [3] TASK_AUDIT  [K] CHEAT_SHEET
+            HOTKEYS: [1] TRACKER  [2] TODOS  [3] HIERARCHY  [4] TASK_AUDIT  [5] HABITS  [K] CHEAT_SHEET
           </button>
           <div>LOC: 127.0.0.1 // DEV_ENV: METRICS_LOG_ENGINE</div>
           <div className="animate-pulse font-bold text-white">_ CMD: READY</div>

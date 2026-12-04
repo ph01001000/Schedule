@@ -315,7 +315,7 @@ export function SystemWalkthroughModal({
               </div>
 
               <p className="leading-relaxed opacity-85">
-                Switch views instantly with single-key shortcuts <code className="text-white">[1]</code>, <code className="text-white">[2]</code>, <code className="text-white">[3]</code>:
+                Switch views instantly with single-key shortcuts <code className="text-white">[1]</code> through <code className="text-white">[5]</code>:
               </p>
 
               <div className="space-y-2.5">
@@ -327,16 +327,30 @@ export function SystemWalkthroughModal({
                 </div>
 
                 <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[2] _HIERARCHY_METRICS</div>
+                  <div className="font-bold text-white text-[11px] uppercase">[2] _TODO_LIST</div>
+                  <p className="opacity-75 text-[11px] leading-relaxed">
+                    Untimed checklist backlog for simple to-dos with checkboxes, undone/done tracking, pinning, notes, and inline editing—separate from routine timers.
+                  </p>
+                </div>
+
+                <div className="border border-white/30 p-3 bg-black space-y-1">
+                  <div className="font-bold text-white text-[11px] uppercase">[3] _HIERARCHY_METRICS</div>
                   <p className="opacity-75 text-[11px] leading-relaxed">
                     Multi-level analytical drilldown through <strong>Months &rarr; Weeks &rarr; Days &rarr; Tasks</strong> with compliance percentages and week-over-week pacing comparison.
                   </p>
                 </div>
 
                 <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[3] _TASK_TIME_AUDIT</div>
+                  <div className="font-bold text-white text-[11px] uppercase">[4] _TASK_TIME_AUDIT</div>
                   <p className="opacity-75 text-[11px] leading-relaxed">
                     Lifetime aggregate hours ledger per task/subject (e.g. Total ML hours vs. Guitar hours vs. Cybersecurity hours) with selective audit removal.
+                  </p>
+                </div>
+
+                <div className="border border-white/30 p-3 bg-black space-y-1">
+                  <div className="font-bold text-white text-[11px] uppercase">[5] _HABIT_STREAKS</div>
+                  <p className="opacity-75 text-[11px] leading-relaxed">
+                    Dedicated consistency tracker for recurring personal habits, today&apos;s check-in, and streak continuity history.
                   </p>
                 </div>
               </div>

@@ -45,7 +45,17 @@ export interface MetricComparison {
   why: string;
 }
 
-export type ActiveTab = 'tracker' | 'hierarchy' | 'task_audit' | 'habits';
+export type ActiveTab = 'tracker' | 'todos' | 'hierarchy' | 'task_audit' | 'habits';
+
+export interface TodoItem {
+  id: string;
+  title: string;
+  notes?: string;
+  completed: boolean;
+  pinned?: boolean;
+  createdAt: string; // ISO timestamp
+  completedAt?: string; // ISO timestamp
+}
 
 export interface HabitItem {
   id: string;

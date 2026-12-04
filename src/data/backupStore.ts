@@ -34,7 +34,8 @@ export function collectAllCompletedMap(): Record<string, string[]> {
           key === 'alt_routine_direct_task_audit_titles_v1' ||
           key === 'prod_sys_categories_v1' ||
           key === 'routine_tracker_habits_v1' ||
-          key === 'routine_tracker_habit_logs_v1')
+          key === 'routine_tracker_habit_logs_v1' ||
+          key === 'routine_tracker_todos_v1')
       ) {
         const raw = localStorage.getItem(key);
         if (raw) {
