@@ -9,7 +9,7 @@
     <meta property="og:description" content="An editorial monochrome routine tracking engine with clean slate flexible schedules, timeline tracking, and hierarchical Month &gt; Week &gt; Day &gt; Task metrics with per-task time distribution audits." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#040405" />
+    <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RoutineTracker" />
@@ -26,10 +26,13 @@
       (function () {
         try {
           var saved = localStorage.getItem('routine_tracker_theme_v1');
-          var theme = saved === 'mono' ? 'mono' : 'cyber';
+          var theme =
+            saved === 'mono' || saved === 'cyber' || saved === 'obsidian'
+              ? saved
+              : 'obsidian';
           document.documentElement.dataset.theme = theme;
         } catch (e) {
-          document.documentElement.dataset.theme = 'cyber';
+          document.documentElement.dataset.theme = 'obsidian';
         }
       })();
     </script>

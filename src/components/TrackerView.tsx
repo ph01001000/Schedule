@@ -226,22 +226,30 @@ export function TrackerView({
     };
   }, [activeTimerTaskId]);
 
+  // Consistently filter active loggable tasks and attach date-scoped tracked time before syncing to history
+  const syncTasksToHistoryForSelectedDate = (
+    dayTasks: TaskItem[],
+    completedIds: string[],
+    timeMap: Record<string, number> = dateTrackedTimeMap
+  ) => {
+    const routineTasksWithTime = dayTasks
+      .filter((t) => isTaskActiveForDate(t, selectedDateStr))
+      .filter(isLoggableRoutineTask)
+      .map((t) => ({
+        ...t,
+        timeSpentMinutes: timeMap[t.id] || 0,
+      }));
+
+    syncDayActionToHistory(selectedDateStr, selectedDay as DayKey, routineTasksWithTime, completedIds);
+  };
+
   // Save completed tasks with strict date-scoping and auto-sync with history
   const saveCompletion = (newIds: string[]) => {
     setCompletedTaskIds(newIds);
     saveCompletedTaskIdsForDate(selectedDateStr, newIds);
     setLocalLastModified();
 
-    // Map routine tasks with date-scoped time spent for syncing to history (notes, untimed to-dos, and milestone notices are excluded)
-    const routineTasksWithTime = activeDayTasks
-      .filter(isLoggableRoutineTask)
-      .map((t) => ({
-        ...t,
-        timeSpentMinutes: dateTrackedTimeMap[t.id] || 0,
-      }));
-
-    // Sync to selected day's exact calendar date (ensuring past weeks remain preserved)
-    syncDayActionToHistory(selectedDateStr, selectedDay as DayKey, routineTasksWithTime, newIds);
+    syncTasksToHistoryForSelectedDate(activeDayTasks, newIds);
     onRefreshHistory();
   };
 
@@ -301,7 +309,7 @@ export function TrackerView({
   const executeDeschedule = (task: TaskItem, scope: 'today' | 'all') => {
     const updatedSchedules = applyDeschedule(schedules, task, scope, selectedDay as DayKey);
     onUpdateSchedules(updatedSchedules);
-    syncDayActionToHistory(getDateForDayKey(selectedDay), selectedDay as DayKey, updatedSchedules[selectedDay]?.tasks || [], completedTaskIds);
+    syncTasksToHistoryForSelectedDate(updatedSchedules[selectedDay]?.tasks || [], completedTaskIds);
     onRefreshHistory();
     setActionModalOpen(false);
 
@@ -314,7 +322,7 @@ export function TrackerView({
   const executeSchedule = (task: TaskItem, scope: 'today' | 'all') => {
     const updatedSchedules = applySchedule(schedules, task, scope, selectedDay as DayKey);
     onUpdateSchedules(updatedSchedules);
-    syncDayActionToHistory(getDateForDayKey(selectedDay), selectedDay as DayKey, updatedSchedules[selectedDay]?.tasks || [], completedTaskIds);
+    syncTasksToHistoryForSelectedDate(updatedSchedules[selectedDay]?.tasks || [], completedTaskIds);
     onRefreshHistory();
     setActionModalOpen(false);
 
@@ -333,8 +341,10 @@ export function TrackerView({
     const updatedSchedules = applyDelete(schedules, task, scope, selectedDay as DayKey);
     const updatedCompleted = completedTaskIds.filter((id) => id !== task.id);
     onUpdateSchedules(updatedSchedules);
-    saveCompletion(updatedCompleted);
-    syncDayActionToHistory(getDateForDayKey(selectedDay), selectedDay as DayKey, updatedSchedules[selectedDay]?.tasks || [], updatedCompleted);
+    setCompletedTaskIds(updatedCompleted);
+    saveCompletedTaskIdsForDate(selectedDateStr, updatedCompleted);
+    setLocalLastModified();
+    syncTasksToHistoryForSelectedDate(updatedSchedules[selectedDay]?.tasks || [], updatedCompleted);
     cleanZeroHourTasksFromHistory(updatedSchedules);
     onRefreshHistory();
     setActionModalOpen(false);
@@ -348,7 +358,7 @@ export function TrackerView({
   const handleDescheduleAllToday = () => {
     const updated = descheduleAllForDay(schedules, selectedDay as DayKey);
     onUpdateSchedules(updated);
-    syncDayActionToHistory(getDateForDayKey(selectedDay), selectedDay as DayKey, updated[selectedDay].tasks, completedTaskIds);
+    syncTasksToHistoryForSelectedDate(updated[selectedDay]?.tasks || [], completedTaskIds);
     onRefreshHistory();
     setToastMessage(`[ALL PARKED]: All active tasks for ${currentSchedule.dayName.toUpperCase()} moved to Parked.`);
     setTimeout(() => setToastMessage(null), 4500);
@@ -358,7 +368,7 @@ export function TrackerView({
   const handleRestoreAllToday = () => {
     const updated = restoreAllForDay(schedules, selectedDay as DayKey);
     onUpdateSchedules(updated);
-    syncDayActionToHistory(getDateForDayKey(selectedDay), selectedDay as DayKey, updated[selectedDay].tasks, completedTaskIds);
+    syncTasksToHistoryForSelectedDate(updated[selectedDay]?.tasks || [], completedTaskIds);
     onRefreshHistory();
     setToastMessage(`[ALL RESTORED]: All parked tasks for ${currentSchedule.dayName.toUpperCase()} restored to Active.`);
     setTimeout(() => setToastMessage(null), 4500);
@@ -402,15 +412,7 @@ export function TrackerView({
       }
     }
 
-    // Attach updated date-scoped time spent for syncing to history (excluding non-routine notes, untimed to-dos, and notices)
-    const tasksWithDateTrackedTime = activeDayTasks
-      .filter(isLoggableRoutineTask)
-      .map((t) => ({
-        ...t,
-        timeSpentMinutes: updatedMap[t.id] || 0,
-      }));
-
-    syncDayActionToHistory(selectedDateStr, selectedDay as DayKey, tasksWithDateTrackedTime, completedTaskIds);
+    syncTasksToHistoryForSelectedDate(activeDayTasks, completedTaskIds, updatedMap);
     onRefreshHistory();
   };
 
@@ -436,8 +438,7 @@ export function TrackerView({
     );
 
     onUpdateSchedules(updatedSchedules);
-    const dayTasks = updatedSchedules[selectedDay]?.tasks || [];
-    syncDayActionToHistory(getDateForDayKey(selectedDay), selectedDay as DayKey, dayTasks, completedTaskIds);
+    syncTasksToHistoryForSelectedDate(updatedSchedules[selectedDay]?.tasks || [], completedTaskIds);
     onRefreshHistory();
 
     setToastMessage(`[TASK UPDATED]: "${updatedFields.title || editingTask.title}" updated.`);
@@ -571,10 +572,7 @@ export function TrackerView({
 
     onUpdateSchedules(updatedSchedules);
     if (isLoggableRoutineTask(newTask)) {
-      const dayTasks = (updatedSchedules[selectedDay]?.tasks || [])
-        .filter((t) => isTaskActiveForDate(t, selectedDateStr))
-        .filter(isLoggableRoutineTask);
-      syncDayActionToHistory(selectedDateStr, selectedDay as DayKey, dayTasks, completedTaskIds);
+      syncTasksToHistoryForSelectedDate(updatedSchedules[selectedDay]?.tasks || [], completedTaskIds);
       onRefreshHistory();
     }
 
@@ -1673,7 +1671,7 @@ export function TrackerView({
                 <span className="w-2 h-2 rt-sec-dot inline-block" />
                 <span>_TIMELINE_LOG</span>
               </div>
-              <span className="text-xs rt-sec-head-sub font-mono font-normal">
+              <span className="text-xs rt-sec-head-sub font-mono font-semibold">
                 [{completedCount}/{totalTasks} COMPLETED · {percentage}%]
               </span>
             </div>

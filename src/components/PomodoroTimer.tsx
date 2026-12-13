@@ -118,34 +118,6 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
       return null;
     }, []);
 
-    // Audio chime tone fallback using browser Web Audio API
-    const playChime = useCallback(() => {
-      try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const ctx = new AudioCtx();
-        if (ctx.state === 'suspended') {
-          ctx.resume();
-        }
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(659.25, ctx.currentTime);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
-
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.6);
-      } catch {
-        // Audio context may be blocked before user interaction
-      }
-    }, []);
 
     // Main countdown tick handler (imperative, robust against re-renders)
     const tick = useCallback(() => {
@@ -181,7 +153,6 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
           }
 
           onPomodoroStateChangeRef.current?.(false, null);
-          playChime();
 
           const isWorkSession = presetRef.current === 'focus_25' || presetRef.current === 'deep_50';
           if (isWorkSession) {
@@ -209,7 +180,7 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
           }
         }
       }
-    }, [playChime]);
+    }, []);
 
     // Start timer execution loop
     const startTimer = useCallback(() => {

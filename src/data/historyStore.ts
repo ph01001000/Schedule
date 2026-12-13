@@ -428,46 +428,8 @@ export function loadHierarchyHistory(): MonthLogRecord[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        // Sanitize: detect and purge synthetic seed months (June, July, August 2026, or synthetic full-month data)
-        const todayStr = getTodayDateStr();
-        const hasLegacySeedMonths = parsed.some(
-          (m: MonthLogRecord) =>
-            m.monthName === 'June 2026' ||
-            m.monthName === 'July 2026' ||
-            m.monthName === 'August 2026' ||
-            (m.monthKey === '2026-09' && m.weeks?.some((w) => w.days?.some((d) => d.date > todayStr)))
-        );
-
-        let genuineMonths: MonthLogRecord[] = [];
-        if (hasLegacySeedMonths) {
-          for (const m of parsed) {
-            if (m.monthName === 'June 2026' || m.monthName === 'July 2026' || m.monthName === 'August 2026') {
-              continue; // Drop synthetic historical mock months completely
-            }
-            if (m.monthKey === '2026-09') {
-              const cleanedWeeks = m.weeks
-                .map((w) => ({
-                  ...w,
-                  days: w.days.filter((d) => d.date <= todayStr && d.totalTimeMinutes > 0),
-                }))
-                .filter((w) => w.days.length > 0);
-
-              if (cleanedWeeks.length > 0) {
-                genuineMonths.push({
-                  ...m,
-                  weeks: cleanedWeeks,
-                });
-              }
-            } else {
-              genuineMonths.push(m);
-            }
-          }
-        } else {
-          genuineMonths = parsed;
-        }
-
         // Rebalance weeks and sort chronologically (days ascending, tasks by start time ascending)
-        const rebalanced = rebalanceAndSortHistory(genuineMonths);
+        const rebalanced = rebalanceAndSortHistory(parsed);
         saveHierarchyHistory(rebalanced);
         return rebalanced;
       }
@@ -494,8 +456,6 @@ export function purgeAllDataAndStartClean(): {
   cleanHistory: MonthLogRecord[];
 } {
   const cleanSchedules = getCleanSlateSchedules();
-  saveSchedules(cleanSchedules);
-  saveHierarchyHistory([]);
 
   // Clear all completed checkboxes, date tracked time maps, direct audit time, and history from localStorage
   try {
@@ -524,6 +484,10 @@ export function purgeAllDataAndStartClean(): {
   } catch {
     // ignore
   }
+
+  // Persist the fresh clean schedules and empty history AFTER clearing legacy keys
+  saveSchedules(cleanSchedules);
+  saveHierarchyHistory([]);
 
   return {
     cleanSchedules,

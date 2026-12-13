@@ -1,26 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { AppTheme } from '../data/themeStore';
+import { getDisplayUserName } from '../data/userProfileStore';
 
 interface SystemWalkthroughModalProps {
   isOpen: boolean;
   onClose: () => void;
+  userName: string;
+  onChangeUserName: (name: string) => void;
+  theme: AppTheme;
+  onSetTheme: (theme: AppTheme) => void;
   onPurgeAndStartClean?: () => void;
 }
 
 export function SystemWalkthroughModal({
   isOpen,
   onClose,
+  userName,
+  onChangeUserName,
+  theme,
+  onSetTheme,
   onPurgeAndStartClean,
 }: SystemWalkthroughModalProps) {
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [draftName, setDraftName] = useState<string>(userName);
   const [cleanedNotice, setCleanedNotice] = useState<boolean>(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (isOpen) {
+      setDraftName(userName);
+    }
+  }, [isOpen, userName]);
+
+  useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         const target = e.target as HTMLElement | null;
-        if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) {
+        if (
+          target &&
+          (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
+        ) {
           target.blur();
+          e.preventDefault();
+          e.stopPropagation();
+          return;
         }
         e.preventDefault();
         e.stopPropagation();
@@ -33,7 +56,12 @@ export function SystemWalkthroughModal({
 
   if (!isOpen) return null;
 
-  const totalSteps = 6;
+  const totalSteps = 4;
+
+  const handleNameChange = (value: string) => {
+    setDraftName(value);
+    onChangeUserName(value);
+  };
 
   const handleNext = () => {
     if (currentStep < totalSteps) {
@@ -50,6 +78,7 @@ export function SystemWalkthroughModal({
   };
 
   const handleComplete = () => {
+    onChangeUserName(draftName);
     try {
       localStorage.setItem('routine_tracker_tutorial_seen_v1', 'true');
     } catch {
@@ -66,376 +95,348 @@ export function SystemWalkthroughModal({
     }
   };
 
+  const themeOptions: {
+    id: AppTheme;
+    label: string;
+    desc: string;
+    swatches: string[];
+  }[] = [
+    {
+      id: 'obsidian',
+      label: 'OBSIDIAN JEWEL',
+      desc: 'Pitch-black surfaces with deep crimson, emerald, and amber.',
+      swatches: ['#000000', '#050506', '#d1151d', '#12a85a', '#e09100'],
+    },
+    {
+      id: 'cyber',
+      label: 'CRIMSON TERMINAL',
+      desc: 'Dark graphite surfaces with vibrant crimson and bright green.',
+      swatches: ['#040405', '#0d0d12', '#ff1e38', '#00e676', '#ffb300'],
+    },
+    {
+      id: 'mono',
+      label: 'CLASSIC MONO',
+      desc: 'Pure black and stark white terminal theme.',
+      swatches: ['#000000', '#525252', '#ffffff'],
+    },
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 font-mono select-none">
-      <div className="border-2 border-white bg-black w-full max-w-2xl text-white shadow-2xl flex flex-col max-h-[90vh]">
+    <div
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 font-mono select-none"
+      onClick={handleComplete}
+    >
+      <div
+        className="rt-modal w-full max-w-xl flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
-        <div className="bg-white text-black px-4 py-2.5 font-bold flex items-center justify-between border-b border-black shrink-0">
+        <div className="rt-sec-head px-4 py-2.5 font-bold flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-block w-2.5 h-2.5 bg-black shrink-0" />
-            <span className="text-xs uppercase tracking-wider truncate">
-              _SYS_DIRECTIVE // MASTER_SYSTEM_WALKTHROUGH
-            </span>
+            <span className="inline-block w-2 h-2 rt-sec-dot shrink-0" />
+            <span className="text-xs uppercase tracking-wider truncate">_QUICK_GUIDE</span>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="text-[10px] bg-black text-white px-2 py-0.5 font-black uppercase font-mono">
-              STEP [{currentStep}/{totalSteps}]
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="text-[10px] rt-tag px-2 py-0.5 font-bold uppercase font-mono">
+              {currentStep} / {totalSteps}
             </span>
             <button
+              type="button"
               onClick={handleComplete}
-              className="text-xs font-black px-2 py-0.5 border border-black hover:bg-black hover:text-white transition-none cursor-pointer uppercase"
-              title="Close and enter application"
+              className="rt-btn-subtle text-[10px] font-bold px-2 py-0.5 cursor-pointer uppercase"
+              title="Close guide (Esc)"
             >
-              [ESC / SKIP]
+              [SKIP]
             </button>
           </div>
         </div>
 
-        {/* Modal Body / Step Content */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs flex-1">
+        {/* Step Body */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs flex-1">
           {cleanedNotice && (
-            <div className="border-2 border-white bg-white text-black p-3 font-bold text-center text-xs tracking-tight">
-              ✓ ALL PLACEHOLDER DATA REMOVED. ZERO BASELINE ESTABLISHED!
+            <div className="rt-card-active p-2.5 font-bold text-center text-xs rt-text-active">
+              Sample data cleared. Starting from zero.
             </div>
           )}
 
-          {/* STEP 1: Alternating Schedule Framework & Day Cycle */}
+          {/* STEP 1: Name & The 5 Views */}
           {currentStep === 1 && (
             <div className="space-y-4">
-              <div className="border-l-4 border-white pl-3 py-1">
-                <span className="text-[10px] uppercase tracking-widest opacity-60">STEP 01 // ARCHITECTURE</span>
-                <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-white mt-0.5">
-                  ALTERNATING ROUTINES &amp; DAY NAVIGATION
-                </h2>
+              <div className="rt-rail-accent pl-3 py-0.5">
+                <span className="text-[10px] uppercase tracking-widest rt-muted">01 // WELCOME</span>
+                <h2 className="rt-title text-lg mt-0.5">Set Your Name &amp; Explore Views</h2>
               </div>
 
-              <p className="leading-relaxed opacity-85">
-                Standard calendars cause cognitive burnout by cramming too many disparate subjects into a single day. 
-                This system rotates your cognitive load across alternating focus days:
-              </p>
+              {/* Optional Name / Handle Setup */}
+              <div className="rt-recess p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="walkthrough-user-name"
+                    className="text-[10px] font-bold uppercase tracking-wider text-[var(--rt-text)]"
+                  >
+                    YOUR NAME OR HANDLE (OPTIONAL)
+                  </label>
+                  <span className="text-[10px] rt-muted font-mono">
+                    USER: <strong className="rt-text-accent">{getDisplayUserName(draftName)}</strong>
+                  </span>
+                </div>
+                <input
+                  id="walkthrough-user-name"
+                  type="text"
+                  maxLength={32}
+                  value={draftName}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleNext();
+                    }
+                  }}
+                  placeholder="e.g. Alex, Hari, dev_01 (change anytime in Settings)"
+                  className="w-full rt-input px-3 py-1.5 text-xs font-mono"
+                />
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1.5">
-                  <div className="font-bold text-white uppercase text-[11px] flex items-center gap-1.5">
-                    <span className="w-2 h-2 bg-white inline-block" />
-                    <span>A-DAYS (MON / WED / FRI)</span>
-                  </div>
-                  <div className="text-[11px] opacity-75 leading-relaxed">
-                    <strong>Creative &amp; Analytical Split</strong>: Morning Machine Learning paired with evening Guitar practice &amp; recovery.
+              <div className="divide-y divide-[var(--rt-border)] rt-recess">
+                <div className="p-2.5 flex items-start gap-3">
+                  <kbd className="rt-kbd mt-0.5 shrink-0">1</kbd>
+                  <div>
+                    <div className="font-bold text-[var(--rt-text)]">Timeline Tracker</div>
+                    <p className="text-xs rt-prose mt-0.5">
+                      Daily time-blocked schedule, scratchpad notes, live stopwatch, and Pomodoro timer.
+                    </p>
                   </div>
                 </div>
 
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1.5">
-                  <div className="font-bold text-white uppercase text-[11px] flex items-center gap-1.5">
-                    <span className="w-2 h-2 bg-white inline-block" />
-                    <span>B-DAYS (TUE / THU)</span>
-                  </div>
-                  <div className="text-[11px] opacity-75 leading-relaxed">
-                    <strong>Systems &amp; Technical Split</strong>: Morning Machine Learning paired with unbroken 90-minute evening Cybersecurity lab sessions.
+                <div className="p-2.5 flex items-start gap-3">
+                  <kbd className="rt-kbd mt-0.5 shrink-0">2</kbd>
+                  <div>
+                    <div className="font-bold text-[var(--rt-text)]">To-Do List</div>
+                    <p className="text-xs rt-prose mt-0.5">
+                      Simple untimed checkboxes with Undone / Done sections, pinning, notes, and search.
+                    </p>
                   </div>
                 </div>
-              </div>
 
-              <div className="border border-white/30 p-3 bg-black space-y-2">
-                <div className="font-bold text-white uppercase text-[11px]">DAY NAVIGATION CONTROLS:</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] opacity-80">
-                  <div>• Tap <code className="text-white bg-white/10 px-1">[MON]</code>..<code className="text-white bg-white/10 px-1">[SUN]</code> tabs at top</div>
-                  <div>• Press <code className="text-white bg-white/10 px-1">[ [ ]</code> / <code className="text-white bg-white/10 px-1">[ ] ]</code> to cycle days</div>
-                  <div>• Click <code className="text-white bg-white/10 px-1">[TODAY]</code> or press <code className="text-white bg-white/10 px-1">[T]</code></div>
-                  <div>• Repetitive vs One-Time Date Scoping</div>
+                <div className="p-2.5 flex items-start gap-3">
+                  <kbd className="rt-kbd mt-0.5 shrink-0">3</kbd>
+                  <div>
+                    <div className="font-bold text-[var(--rt-text)]">Hierarchy Metrics</div>
+                    <p className="text-xs rt-prose mt-0.5">
+                      Drill down through Months → Weeks → Days → Tasks and edit logged time on past days.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 flex items-start gap-3">
+                  <kbd className="rt-kbd mt-0.5 shrink-0">4</kbd>
+                  <div>
+                    <div className="font-bold text-[var(--rt-text)]">Task Time Audit</div>
+                    <p className="text-xs rt-prose mt-0.5">
+                      Total lifetime hours spent per task, sortable by time or sessions.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 flex items-start gap-3">
+                  <kbd className="rt-kbd mt-0.5 shrink-0">5</kbd>
+                  <div>
+                    <div className="font-bold text-[var(--rt-text)]">Habit Streaks</div>
+                    <p className="text-xs rt-prose mt-0.5">
+                      Daily habit check-ins with active streaks and expandable past-day history.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* STEP 2: Active Time Tracking & Custom Sound Effects */}
+          {/* STEP 2: Daily Flow & Timers */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <div className="border-l-4 border-white pl-3 py-1">
-                <span className="text-[10px] uppercase tracking-widest opacity-60">STEP 02 // EXECUTION &amp; SOUNDS</span>
-                <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-white mt-0.5">
-                  TIME TRACKING, POMODORO &amp; AUDIO EFFECTS
-                </h2>
+              <div className="rt-rail-accent pl-3 py-0.5">
+                <span className="text-[10px] uppercase tracking-widest rt-muted">02 // DAILY FLOW</span>
+                <h2 className="rt-title text-lg mt-0.5">Tasks, Timers &amp; Shortcuts</h2>
               </div>
-
-              <p className="leading-relaxed opacity-85">
-                Every task is interactive and feeds directly into your analytics without manual spreadsheets:
-              </p>
 
               <div className="space-y-2.5">
-                <div className="border border-white/30 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="font-bold text-white uppercase">[START TIMER] (LIVE STOPWATCH / [SPACE])</span>
-                    <p className="opacity-70 text-[11px]">Starts a live seconds-counter on active directive tasks.</p>
+                <div className="rt-recess rt-rail-active p-3 space-y-1">
+                  <div className="font-bold text-[var(--rt-text)] flex items-center justify-between gap-2">
+                    <span>Track Time</span>
+                    <span className="text-[10px] rt-muted">SPACE · P · L / J</span>
                   </div>
-                  <span className="shrink-0 border border-white px-2 py-0.5 font-bold uppercase bg-white text-black">
-                    00:45:22
-                  </span>
+                  <p className="text-xs rt-prose leading-relaxed">
+                    Start a live stopwatch (<kbd className="rt-kbd">Space</kbd>), run Pomodoro sessions (<kbd className="rt-kbd">P</kbd>), nudge by <code className="text-[var(--rt-text)]">+15m</code> / <code className="text-[var(--rt-text)]">-15m</code>, or click <strong className="text-[var(--rt-text)]">[EDIT TIME]</strong> to enter exact minutes.
+                  </p>
                 </div>
 
-                <div className="border border-white/30 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="font-bold text-white uppercase">[POMODORO ENGINE / [P] / [R]]</span>
-                    <p className="opacity-70 text-[11px]">Focus loops (25m / 50m) attached to scheduled tasks with auto minute logging upon completion or pause.</p>
+                <div className="rt-recess rt-rail-muted p-3 space-y-1">
+                  <div className="font-bold text-[var(--rt-text)] flex items-center justify-between gap-2">
+                    <span>Add, Park &amp; Filter</span>
+                    <span className="text-[10px] rt-muted">N · B · / · X</span>
                   </div>
-                  <span className="shrink-0 border border-white px-2 py-0.5 font-bold uppercase">
-                    25m FOCUS
-                  </span>
+                  <p className="text-xs rt-prose leading-relaxed">
+                    Press <kbd className="rt-kbd">N</kbd> to add a task (recurring or one-time), <kbd className="rt-kbd">B</kbd> to paste a batch schedule, or <kbd className="rt-kbd">/</kbd> to filter. Use <strong className="text-[var(--rt-text)]">[DESCHEDULE]</strong> to park a task for today without deleting it.
+                  </p>
                 </div>
 
-                <div className="border border-white/30 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="font-bold text-white uppercase">[+15M] / [-15M] (QUICK LOG / REDUCE / [L] / [J])</span>
-                    <p className="opacity-70 text-[11px]">Quickly increment (+15m) or reduce (-15m) tracked minutes, floored safely at 0m.</p>
+                <div className="rt-recess rt-rail-muted p-3 space-y-1">
+                  <div className="font-bold text-[var(--rt-text)] flex items-center justify-between gap-2">
+                    <span>Navigate Days</span>
+                    <span className="text-[10px] rt-muted">[ · ] · T</span>
                   </div>
-                  <span className="shrink-0 border border-white px-2 py-0.5 font-bold uppercase">
-                    +15M / -15M
-                  </span>
-                </div>
-
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1">
-                  <div className="font-bold text-white uppercase flex items-center justify-between">
-                    <span>★ CUSTOM AUDIO EFFECTS (OPTION B)</span>
-                    <span className="text-[9px] bg-white text-black font-black px-1.5 py-0.5">SETTINGS [4] SOUNDS</span>
-                  </div>
-                  <p className="opacity-75 leading-relaxed text-[11px]">
-                    Upload your own audio files (<code className="text-white">.mp3</code>, <code className="text-white">.wav</code>) or paste direct audio URLs in <strong>Settings [S] &rarr; [4] SOUNDS</strong> for Task Completion, Focus Complete, and Break Complete. Web Audio API chimes automatically act as fallbacks.
+                  <p className="text-xs rt-prose leading-relaxed">
+                    Cycle weekdays with <kbd className="rt-kbd">[</kbd> / <kbd className="rt-kbd">]</kbd> or jump back to today with <kbd className="rt-kbd">T</kbd>. Press <kbd className="rt-kbd">K</kbd> anytime for the full shortcut list.
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* STEP 3: Task Management, Parking, Bulk Ingest & Search */}
+          {/* STEP 3: Interactive Theme Picker & Settings */}
           {currentStep === 3 && (
             <div className="space-y-4">
-              <div className="border-l-4 border-white pl-3 py-1">
-                <span className="text-[10px] uppercase tracking-widest opacity-60">STEP 03 // DISCIPLINE</span>
-                <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-white mt-0.5">
-                  CHECKMARKS, PARKING, BULK INGEST &amp; SEARCH
-                </h2>
+              <div className="rt-rail-accent pl-3 py-0.5">
+                <span className="text-[10px] uppercase tracking-widest rt-muted">03 // THEMES &amp; SETTINGS</span>
+                <h2 className="rt-title text-lg mt-0.5">Pick Your Theme</h2>
               </div>
 
-              <div className="space-y-3">
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1">
-                  <div className="font-bold text-white uppercase flex items-center justify-between">
-                    <span>1. MARKING TASKS COMPLETED [X]</span>
-                    <span className="font-mono text-[10px] opacity-60">HOTKEY: [X]</span>
-                  </div>
-                  <p className="opacity-75 leading-relaxed text-[11px]">
-                    Check off tasks when finished. Unworked completed tasks log planned minutes automatically, while active timer tasks log actual elapsed minutes.
-                  </p>
-                </div>
-
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1">
-                  <div className="font-bold text-white uppercase flex items-center justify-between">
-                    <span>2. PARKING / DESCHEDULING TASKS</span>
-                    <span className="font-mono text-[10px] opacity-60">[PARK] / [RESTORE]</span>
-                  </div>
-                  <p className="opacity-75 leading-relaxed text-[11px]">
-                    Skip tasks without deleting them! Park a task for <strong>Today Only</strong> or <strong>Across All Days</strong>. Reactivate them anytime from the Parked Inventory or the <strong>[RECURRING ROUTINES]</strong> manager.
-                  </p>
-                </div>
-
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1">
-                  <div className="font-bold text-white uppercase flex items-center justify-between">
-                    <span>3. TASK CREATION &amp; BULK INGEST [N] / [B]</span>
-                    <span className="font-mono text-[10px] opacity-60">HOTKEYS: [N] &amp; [B]</span>
-                  </div>
-                  <p className="opacity-75 leading-relaxed text-[11px]">
-                    Press <code className="text-white">[N]</code> to slide open the top New Task specification panel, or press <code className="text-white">[B]</code> to paste a multi-line batch schedule. Press <code className="text-white">[/]</code> anytime for instant search &amp; query filtering.
-                  </p>
-                </div>
-
-                <div className="border border-white/40 p-3 bg-white/5 space-y-1">
-                  <div className="font-bold text-white uppercase flex items-center justify-between">
-                    <span>4. UNTIMED SCRATCHPAD &amp; TIMED NOTICES</span>
-                    <span className="font-mono text-[10px] opacity-60">[SCRATCHPAD &amp; NOTICES]</span>
-                  </div>
-                  <p className="opacity-75 leading-relaxed text-[11px]">
-                    Add all-day checklist to-dos <code className="text-white">[ ] / [X]</code> or pure text notes <code className="text-white">// NOTE</code> directly to your <strong>_DAILY_SCRATCHPAD</strong> via fast inline entry without skewing routine progress percentages. Or schedule informational notices in your timeline that require no timers or checkboxes.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: Settings Console & Customizable Hotkeys */}
-          {currentStep === 4 && (
-            <div className="space-y-4">
-              <div className="border-l-4 border-white pl-3 py-1">
-                <span className="text-[10px] uppercase tracking-widest opacity-60">STEP 04 // CONFIGURATION</span>
-                <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-white mt-0.5">
-                  SETTINGS CONSOLE &amp; CUSTOM HOTKEY EDITOR
-                </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {themeOptions.map((opt) => {
+                  const isActive = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onSetTheme(opt.id)}
+                      className={`p-3 text-left cursor-pointer space-y-2 flex flex-col justify-between ${
+                        isActive ? 'rt-card-accent rt-rail-accent' : 'rt-card'
+                      }`}
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-[11px] font-bold uppercase text-[var(--rt-text)]">
+                            {opt.label}
+                          </span>
+                          {isActive && (
+                            <span className="rt-badge-active px-1.5 py-0.5 text-[8px] font-black uppercase shrink-0">
+                              ACTIVE
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] rt-prose leading-relaxed">{opt.desc}</p>
+                      </div>
+                      <div className="flex items-center gap-1 pt-1">
+                        {opt.swatches.map((color, i) => (
+                          <span
+                            key={i}
+                            className="w-3.5 h-2 border border-white/25 inline-block"
+                            style={{ backgroundColor: color }}
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
-              <p className="leading-relaxed opacity-85">
-                Press <code className="text-white">[S]</code> from anywhere to open the System Settings Console with 6 organized tabs:
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                <div className="border border-white/30 p-2.5 bg-black">
-                  <strong className="text-white">[1] SYSTEM</strong>: Interactive shortcut customizer, tutorial, and zero baseline purge.
+              <div className="rt-recess p-3 space-y-1.5">
+                <div className="font-bold text-[var(--rt-text)] flex items-center justify-between">
+                  <span>Settings Console</span>
+                  <kbd className="rt-kbd">S</kbd>
                 </div>
-                <div className="border border-white/30 p-2.5 bg-black">
-                  <strong className="text-white">[2] CATEGORIES</strong>: Category definitions, colors, and badge labels.
-                </div>
-                <div className="border border-white/30 p-2.5 bg-black">
-                  <strong className="text-white">[3] CLOUD SYNC</strong>: Google Drive Vault URL &amp; 6-character Sync Code pairing.
-                </div>
-                <div className="border border-white/30 p-2.5 bg-black">
-                  <strong className="text-white">[4] SOUNDS</strong>: Audio customizer for uploaded files and URL sound clips.
-                </div>
-                <div className="border border-white/30 p-2.5 bg-black">
-                  <strong className="text-white">[5] ARCHIVE</strong>: Point-in-time snapshots and JSON backup imports.
-                </div>
-                <div className="border border-white/30 p-2.5 bg-black">
-                  <strong className="text-white">[6] TEMPLATES</strong>: Built-in routine templates and custom routine presets.
-                </div>
-              </div>
-
-              <div className="border border-white/40 p-3 bg-white/5 space-y-1">
-                <div className="font-bold text-white uppercase text-[11px]">★ CUSTOMIZABLE KEYBOARD SHORTCUTS</div>
-                <p className="opacity-75 leading-relaxed text-[11px]">
-                  Go to <strong>Settings [S] &rarr; [1] SYSTEM</strong> to rebind any shortcut. Click <code className="text-white">[EDIT]</code> and press your preferred key, or click <code className="text-white">[RESET ALL TO DEFAULTS]</code> to restore factory hotkeys anytime.
+                <p className="text-xs rt-prose leading-relaxed">
+                  Switch themes anytime from the top bar or Settings. Press <kbd className="rt-kbd">S</kbd> to change your name, rebind shortcuts, manage categories, upload custom sounds, or export JSON backups.
                 </p>
               </div>
             </div>
           )}
 
-          {/* STEP 5: Analytics & Lifetime Task Audit */}
-          {currentStep === 5 && (
+          {/* STEP 4: Sync & Clean Slate */}
+          {currentStep === 4 && (
             <div className="space-y-4">
-              <div className="border-l-4 border-white pl-3 py-1">
-                <span className="text-[10px] uppercase tracking-widest opacity-60">STEP 05 // AUDIT</span>
-                <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-white mt-0.5">
-                  VIEWS [1], [2], [3]: TIMELINE, METRICS &amp; AUDIT
-                </h2>
+              <div className="rt-rail-accent pl-3 py-0.5">
+                <span className="text-[10px] uppercase tracking-widest rt-muted">04 // DATA</span>
+                <h2 className="rt-title text-lg mt-0.5">Local Storage, Sync &amp; Clean Start</h2>
               </div>
 
-              <p className="leading-relaxed opacity-85">
-                Switch views instantly with single-key shortcuts <code className="text-white">[1]</code> through <code className="text-white">[5]</code>:
-              </p>
-
-              <div className="space-y-2.5">
-                <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[1] _TIMELINE_TRACKER</div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Daily execution dashboard, live timers, Pomodoro focus engine, task checkmarks, and ASCII progress bar summaries.
-                  </p>
+              <div className="rt-recess p-3 space-y-1">
+                <div className="font-bold text-[var(--rt-text)] flex items-center justify-between">
+                  <span>Sync Across Devices</span>
+                  <kbd className="rt-kbd">U</kbd>
                 </div>
-
-                <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[2] _TODO_LIST</div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Untimed checklist backlog for simple to-dos with checkboxes, undone/done tracking, pinning, notes, and inline editing—separate from routine timers.
-                  </p>
-                </div>
-
-                <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[3] _HIERARCHY_METRICS</div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Multi-level analytical drilldown through <strong>Months &rarr; Weeks &rarr; Days &rarr; Tasks</strong> with compliance percentages and week-over-week pacing comparison.
-                  </p>
-                </div>
-
-                <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[4] _TASK_TIME_AUDIT</div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Lifetime aggregate hours ledger per task/subject (e.g. Total ML hours vs. Guitar hours vs. Cybersecurity hours) with selective audit removal.
-                  </p>
-                </div>
-
-                <div className="border border-white/30 p-3 bg-black space-y-1">
-                  <div className="font-bold text-white text-[11px] uppercase">[5] _HABIT_STREAKS</div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Dedicated consistency tracker for recurring personal habits, today&apos;s check-in, and streak continuity history.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 6: Cloud Sync, Persistence & Clean Slate */}
-          {currentStep === 6 && (
-            <div className="space-y-4">
-              <div className="border-l-4 border-white pl-3 py-1">
-                <span className="text-[10px] uppercase tracking-widest opacity-60">STEP 06 // PERSISTENCE</span>
-                <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-white mt-0.5">
-                  GOOGLE DRIVE CLOUD SYNC &amp; ZERO BASELINE
-                </h2>
+                <p className="text-xs rt-prose leading-relaxed">
+                  Everything saves locally in your browser automatically. To sync between devices, click <strong className="text-[var(--rt-text)]">SYNC</strong> in the header to connect your own Google Drive webhook with a 6-character code, or export JSON backups in Settings.
+                </p>
               </div>
 
-              <div className="space-y-3">
-                <div className="border border-white/40 p-3 space-y-1 bg-white/5">
-                  <div className="font-bold text-white uppercase flex items-center justify-between">
-                    <span>[SYNC &amp; BACKUP] (GOOGLE DRIVE VAULT / [U])</span>
-                    <span className="font-mono text-[10px] opacity-60">HOTKEY: [U]</span>
-                  </div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Press <code className="text-white">[U]</code> or click <strong>[SYNC]</strong> in the header. Sync your schedule and logged minutes across desktop, laptop, and phone using a private 6-character Sync Code and Google Drive Webhook. No third-party accounts required!
-                  </p>
+              <div className="rt-card-accent rt-rail-accent p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[var(--rt-text)] uppercase text-[11px]">
+                    Start Fresh (0 Logged Hours)
+                  </span>
+                  <span className="rt-btn-warn px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                    OPTIONAL
+                  </span>
                 </div>
-
-                <div className="border-2 border-white p-3.5 space-y-2 bg-black">
-                  <div className="font-bold text-white uppercase text-[11px] flex items-center justify-between">
-                    <span>START WITH A CLEAN SLATE (0 LOGGED HOURS)</span>
-                    <span className="text-[9px] bg-white text-black font-black px-1.5 py-0.5">RECOMMENDED</span>
-                  </div>
-                  <p className="opacity-75 text-[11px] leading-relaxed">
-                    Purge sample/placeholder hours and reset checkmarks so you can track 100% of your real effort starting today:
-                  </p>
-                  <button
-                    onClick={handlePurge}
-                    className="w-full border-2 border-white bg-white text-black hover:bg-white/80 py-2 px-3 font-black text-xs uppercase cursor-pointer transition-none flex items-center justify-center gap-2"
-                  >
-                    <span>[WIPE SAMPLE DATA &amp; START AT ZERO]</span>
-                  </button>
-                </div>
+                <p className="text-xs rt-prose leading-relaxed">
+                  Clear sample tasks and demo history so only your own schedule and hours are tracked.
+                </p>
+                <button
+                  type="button"
+                  onClick={handlePurge}
+                  className="w-full rt-btn-primary py-2 px-3 font-bold text-xs uppercase cursor-pointer"
+                >
+                  [WIPE SAMPLE DATA &amp; START AT ZERO]
+                </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Modal Navigation Footer */}
-        <div className="bg-black border-t border-white p-3.5 flex items-center justify-between gap-3 text-xs shrink-0 font-mono">
+        {/* Modal Footer */}
+        <div className="rt-recess border-t border-[var(--rt-border)] p-3.5 flex items-center justify-between gap-3 text-xs shrink-0 font-mono">
           <button
+            type="button"
             onClick={handlePrev}
             disabled={currentStep === 1}
-            className="border border-white/50 px-3 py-1.5 font-bold uppercase hover:border-white disabled:opacity-30 disabled:hover:border-white/50 cursor-pointer"
+            className="rt-btn-subtle px-3 py-1.5 font-bold uppercase disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
           >
-            &lt;&lt; [PREV]
+            &lt; PREV
           </button>
 
           <div className="flex items-center gap-1.5">
             {Array.from({ length: totalSteps }).map((_, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => setCurrentStep(idx + 1)}
-                className={`w-3 h-3 border transition-none cursor-pointer ${
+                className={`w-2.5 h-2.5 border cursor-pointer ${
                   currentStep === idx + 1
-                    ? 'bg-white border-white'
-                    : 'bg-black border-white/40 hover:border-white'
+                    ? 'bg-[var(--rt-accent)] border-[var(--rt-accent)]'
+                    : 'bg-transparent border-[var(--rt-border-strong)] hover:border-[var(--rt-hover-border)]'
                 }`}
-                title={`Jump to step ${idx + 1}`}
+                title={`Step ${idx + 1}`}
+                aria-label={`Go to step ${idx + 1}`}
               />
             ))}
           </div>
 
           {currentStep < totalSteps ? (
             <button
+              type="button"
               onClick={handleNext}
-              className="border-2 border-white bg-white text-black px-4 py-1.5 font-black uppercase hover:bg-white/90 cursor-pointer"
+              className="rt-btn-primary px-4 py-1.5 font-bold uppercase cursor-pointer"
             >
-              [NEXT] &gt;&gt;
+              NEXT &gt;
             </button>
           ) : (
             <button
+              type="button"
               onClick={handleComplete}
-              className="border-2 border-white bg-white text-black px-4 py-1.5 font-black uppercase hover:bg-white/90 cursor-pointer"
+              className="rt-btn-primary px-4 py-1.5 font-bold uppercase cursor-pointer"
             >
-              [FINISH &amp; ENTER] ✓
+              DONE
             </button>
           )}
         </div>

@@ -49,6 +49,11 @@ export function BackupManagerModal({
   const [vaultUrl, setVaultUrl] = useState<string>(() => getVaultScriptUrl());
   const [isEditingVaultUrl, setIsEditingVaultUrl] = useState<boolean>(() => !getVaultScriptUrl());
   const [vaultUrlInput, setVaultUrlInput] = useState<string>(() => getVaultScriptUrl());
+  const [pendingConfirm, setPendingConfirm] = useState<string | null>(null);
+  const [pendingRemoteRestore, setPendingRemoteRestore] = useState<{
+    code: string;
+    snap: SystemSnapshot;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -57,6 +62,8 @@ export function BackupManagerModal({
     const currentUrl = getVaultScriptUrl();
     setVaultUrl(currentUrl);
     setVaultUrlInput(currentUrl);
+    setPendingConfirm(null);
+    setPendingRemoteRestore(null);
     if (!currentUrl) {
       setIsEditingVaultUrl(true);
     }
@@ -98,14 +105,13 @@ export function BackupManagerModal({
   };
 
   const handleClearVaultUrl = () => {
-    if (window.confirm('REMOVE STORED GOOGLE DRIVE WEBHOOK URL FROM THIS DEVICE?')) {
-      setVaultScriptUrl('');
-      setVaultUrl('');
-      setVaultUrlInput('');
-      setIsEditingVaultUrl(true);
-      setFeedback('[WEBHOOK URL REMOVED FROM THIS DEVICE]');
-      setTimeout(() => setFeedback(null), 3000);
-    }
+    setVaultScriptUrl('');
+    setVaultUrl('');
+    setVaultUrlInput('');
+    setIsEditingVaultUrl(true);
+    setPendingConfirm(null);
+    setFeedback('[WEBHOOK URL REMOVED FROM THIS DEVICE]');
+    setTimeout(() => setFeedback(null), 3000);
   };
 
   // Save / Sync to Google Drive Vault via Webhook
@@ -162,19 +168,8 @@ export function BackupManagerModal({
         typeof remoteSnap === 'string' ? remoteSnap : JSON.stringify(remoteSnap)
       );
 
-      if (window.confirm(`Found Google Drive backup for Code [${codeToLoad}] from ${validatedSnap.displayDate}. Restore and replace current local data?`)) {
-        restoreAllCompletedMap(validatedSnap.completedMap);
-        onRestoreSystem(validatedSnap.schedules, validatedSnap.history);
-        setSyncCode(codeToLoad);
-        setStoredSyncCode(codeToLoad);
-        const updated = saveSnapshotToList({
-          ...validatedSnap,
-          type: 'file_import',
-        });
-        setSnapshots(updated);
-        setFeedback(`[✓] SYSTEM RESTORED FROM GOOGLE DRIVE VAULT (${validatedSnap.displayDate})`);
-        setTimeout(() => setFeedback(null), 4500);
-      }
+      setPendingRemoteRestore({ code: codeToLoad, snap: validatedSnap });
+      setFeedback(`FOUND BACKUP FOR CODE [${codeToLoad}] (${validatedSnap.displayDate}). CONFIRM RESTORE BELOW.`);
     } catch (err: unknown) {
       console.error('Drive Vault Load Error:', err);
       const msg = err instanceof Error ? err.message : 'Failed to retrieve routine from Google Drive.';
@@ -182,6 +177,25 @@ export function BackupManagerModal({
     } finally {
       setIsDriveSyncing(false);
     }
+  };
+
+  const handleConfirmRemoteRestore = () => {
+    if (!pendingRemoteRestore) return;
+    const { code, snap } = pendingRemoteRestore;
+    if (snap.completedMap) {
+      restoreAllCompletedMap(snap.completedMap);
+    }
+    onRestoreSystem(snap.schedules, snap.history);
+    setSyncCode(code);
+    setStoredSyncCode(code);
+    const updated = saveSnapshotToList({
+      ...snap,
+      type: 'file_import',
+    });
+    setSnapshots(updated);
+    setPendingRemoteRestore(null);
+    setFeedback(`[✓] SYSTEM RESTORED FROM GOOGLE DRIVE VAULT (${snap.displayDate})`);
+    setTimeout(() => setFeedback(null), 4500);
   };
 
   const handleGenerateNewCode = () => {
@@ -220,12 +234,13 @@ export function BackupManagerModal({
   };
 
   const handleRestoreSnapshot = (snap: SystemSnapshot) => {
-    if (window.confirm(`RESTORE SYSTEM TO SNAPSHOT FROM ${snap.displayDate}? Current unsaved modifications will be replaced.`)) {
+    if (snap.completedMap) {
       restoreAllCompletedMap(snap.completedMap);
-      onRestoreSystem(snap.schedules, snap.history);
-      setFeedback(`SYSTEM RESTORED TO ${snap.displayDate}`);
-      setTimeout(() => setFeedback(null), 3500);
     }
+    onRestoreSystem(snap.schedules, snap.history);
+    setPendingConfirm(null);
+    setFeedback(`SYSTEM RESTORED TO ${snap.displayDate}`);
+    setTimeout(() => setFeedback(null), 3500);
   };
 
   const handleClearManualSnapshots = () => {
@@ -235,22 +250,20 @@ export function BackupManagerModal({
       setTimeout(() => setFeedback(null), 2500);
       return;
     }
-    if (window.confirm(`DELETE ALL ${manualCount} MANUAL SNAPSHOT(S)? Automated nightly archives will be preserved.`)) {
-      const remaining = clearManualSnapshots();
-      setSnapshots(remaining);
-      setFeedback(`[CLEARED]: Removed ${manualCount} manual snapshot(s). Automated nightly backups preserved.`);
-      setTimeout(() => setFeedback(null), 3500);
-    }
+    const remaining = clearManualSnapshots();
+    setSnapshots(remaining);
+    setPendingConfirm(null);
+    setFeedback(`[CLEARED]: Removed ${manualCount} manual snapshot(s). Automated nightly backups preserved.`);
+    setTimeout(() => setFeedback(null), 3500);
   };
 
   const handleDeleteSnapshot = (snap: SystemSnapshot, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm(`DELETE SNAPSHOT FROM ${snap.displayDate}?`)) {
-      const remaining = deleteSnapshotById(snap.id);
-      setSnapshots(remaining);
-      setFeedback(`[DELETED]: Snapshot from ${snap.displayDate} removed.`);
-      setTimeout(() => setFeedback(null), 3000);
-    }
+    const remaining = deleteSnapshotById(snap.id);
+    setSnapshots(remaining);
+    setPendingConfirm(null);
+    setFeedback(`[DELETED]: Snapshot from ${snap.displayDate} removed.`);
+    setTimeout(() => setFeedback(null), 3000);
   };
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -269,13 +282,15 @@ export function BackupManagerModal({
         };
         const updated = saveSnapshotToList(snap);
         setSnapshots(updated);
-        restoreAllCompletedMap(snap.completedMap);
+        if (snap.completedMap) {
+          restoreAllCompletedMap(snap.completedMap);
+        }
         onRestoreSystem(snap.schedules, snap.history);
         setFeedback(`RESTORED SUCCESSFULLY FROM ${file.name}`);
         setTimeout(() => setFeedback(null), 4000);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Invalid backup JSON file.';
-        alert(`Failed to import backup: ${msg}`);
+        setFeedback(`IMPORT FAILED: ${msg}`);
       }
     };
     reader.readAsText(file);
@@ -283,19 +298,26 @@ export function BackupManagerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 font-mono">
-      <div className="border-2 border-white bg-black w-full max-w-3xl max-h-[90vh] flex flex-col text-white shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 font-mono text-[var(--rt-text)]"
+      onClick={onClose}
+    >
+      <div
+        className="rt-modal w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Top Header */}
-        <div className="bg-white text-black px-4 py-2 font-bold flex items-center justify-between">
+        <div className="rt-sec-head px-4 py-2.5 font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-black" />
+            <span className="inline-block w-2.5 h-2.5 rt-sec-dot" />
             <span className="text-xs uppercase tracking-wider">
               _PERSISTENCE_&amp;_DRIVE_VAULT_BACKUP
             </span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-xs font-black px-2 py-0.5 border border-black hover:bg-black hover:text-white transition-none cursor-pointer uppercase"
+            className="rt-btn-subtle text-xs font-bold px-2 py-0.5 cursor-pointer uppercase"
           >
             [ESC / CLOSE]
           </button>
@@ -304,16 +326,16 @@ export function BackupManagerModal({
         {/* Modal Body */}
         <div className="p-4 md:p-6 overflow-y-auto space-y-5 text-xs">
           {/* Information & Status Box */}
-          <div className="border border-white/30 p-3.5 space-y-2 bg-white/5">
+          <div className="rt-recess p-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold text-white uppercase tracking-wider">
+              <span className="font-bold text-[var(--rt-text)] uppercase tracking-wider">
                 STORAGE ARCHITECTURE: LOCAL-FIRST &amp; DRIVE VAULT SYNC
               </span>
-              <span className="text-[10px] bg-white text-black font-bold px-1.5 py-0.5 uppercase">
+              <span className="text-[10px] rt-badge-active font-bold px-1.5 py-0.5 uppercase">
                 ZERO_AUTH_FRICTION
               </span>
             </div>
-            <p className="opacity-75 leading-relaxed">
+            <p className="rt-prose leading-relaxed">
               • <strong>Fast &amp; Offline</strong>: The app never hangs waiting for remote servers. All your tasks, tracked minutes, and checkmarks load instantly from local storage.
               <br />
               • <strong>Central Google Drive Vault</strong>: Users can backup and restore routines across any device with a simple 6-character Sync Code. <strong>No Google accounts, popups, or OAuth permissions required for users!</strong>
@@ -323,7 +345,7 @@ export function BackupManagerModal({
           </div>
 
           {feedback && (
-            <div className="border border-white bg-white text-black p-2 font-bold text-center text-xs tracking-tight">
+            <div className="rt-toast p-2.5 font-bold text-center text-xs tracking-tight">
               {feedback}
             </div>
           )}
@@ -391,13 +413,32 @@ export function BackupManagerModal({
                       [SAVE &amp; ACTIVATE ON THIS DEVICE]
                     </button>
                     {isVaultConfigured && (
-                      <button
-                        type="button"
-                        onClick={handleClearVaultUrl}
-                        className="border border-red-500 text-red-300 px-2 py-1 text-[10px] font-bold uppercase hover:bg-red-600 hover:text-white cursor-pointer"
-                      >
-                        [REMOVE]
-                      </button>
+                      pendingConfirm === 'clear_url' ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={handleClearVaultUrl}
+                            className="rt-btn-primary px-2 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                          >
+                            [CONFIRM]
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingConfirm(null)}
+                            className="rt-btn-subtle px-2 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                          >
+                            [NO]
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingConfirm('clear_url')}
+                          className="rt-btn-accent px-2 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                        >
+                          [REMOVE]
+                        </button>
+                      )
                     )}
                   </div>
                 </form>
@@ -480,13 +521,40 @@ export function BackupManagerModal({
                   className="flex-1 bg-black border border-white/50 px-3 py-2 text-xs text-white uppercase font-mono focus:border-white focus:outline-none"
                 />
                 <button
+                  type="button"
                   onClick={handleDriveVaultPull}
                   disabled={isDriveSyncing}
-                  className="border border-white/80 bg-black text-white px-4 py-2 text-xs font-bold uppercase hover:bg-white hover:text-black transition-none cursor-pointer disabled:opacity-50"
+                  className="rt-btn-active px-4 py-2 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
                 >
                   [FETCH &amp; RESTORE FROM VAULT]
                 </button>
               </div>
+              {pendingRemoteRestore && (
+                <div className="rt-card-active rt-rail-active p-3 space-y-2 mt-2">
+                  <div className="text-[11px] font-bold rt-text-active uppercase">
+                    FOUND BACKUP [{pendingRemoteRestore.code}] — {pendingRemoteRestore.snap.displayDate}
+                  </div>
+                  <div className="text-[10px] rt-prose">
+                    Restore and replace current local data with this Google Drive backup?
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleConfirmRemoteRestore}
+                      className="rt-badge-active px-3 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      [YES, RESTORE NOW]
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingRemoteRestore(null)}
+                      className="rt-btn-subtle px-2.5 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      [CANCEL]
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -534,53 +602,92 @@ export function BackupManagerModal({
 
           {/* DANGER / FRESH START MODULE */}
           {onPurgeAndStartClean && (
-            <div className="border border-white/40 p-3 bg-black space-y-2">
+            <div className="rt-card-accent rt-rail-accent p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold uppercase text-[11px] text-white">
+                <span className="font-bold uppercase text-[11px] rt-text-accent">
                   _CLEAN_SLATE_RESET // PURGE ALL SAMPLE DATA
                 </span>
-                <span className="text-[9px] border border-white/40 px-1 py-0.5 uppercase opacity-70">
+                <span className="text-[9px] rt-tag px-1 py-0.5 uppercase">
                   ZERO_BASELINE
                 </span>
               </div>
-              <p className="text-[10px] opacity-70 leading-relaxed">
+              <p className="text-[10px] rt-prose leading-relaxed">
                 Removes all pre-populated synthetic months, resets all task tracked minutes to 0m, and clears all completion checkmarks so your dashboard reflects 100% genuine progress starting today.
               </p>
-              <button
-                onClick={() => {
-                  if (window.confirm('PURGE ALL PLACEHOLDERS & RESET TO ZERO? This will clear all sample hours and checkmarks.')) {
-                    onPurgeAndStartClean();
-                    setFeedback('ALL PLACEHOLDER DATA PURGED. ZERO BASELINE ESTABLISHED!');
-                    setTimeout(() => setFeedback(null), 4000);
-                  }
-                }}
-                className="border border-white/80 bg-white text-black px-3 py-1.5 font-black text-xs uppercase hover:bg-white/80 cursor-pointer"
-              >
-                [WIPE SAMPLE DATA &amp; START CLEAN]
-              </button>
+              {pendingConfirm === 'purge' ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPurgeAndStartClean();
+                      setPendingConfirm(null);
+                      setFeedback('ALL PLACEHOLDER DATA PURGED. ZERO BASELINE ESTABLISHED!');
+                      setTimeout(() => setFeedback(null), 4000);
+                    }}
+                    className="rt-btn-primary px-3 py-1.5 font-bold text-xs uppercase cursor-pointer"
+                  >
+                    [CONFIRM WIPE &amp; RESET]
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingConfirm(null)}
+                    className="rt-btn-subtle px-3 py-1.5 font-bold text-xs uppercase cursor-pointer"
+                  >
+                    [CANCEL]
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPendingConfirm('purge')}
+                  className="rt-btn-accent px-3 py-1.5 font-bold text-xs uppercase cursor-pointer"
+                >
+                  [WIPE SAMPLE DATA &amp; START CLEAN]
+                </button>
+              )}
             </div>
           )}
 
           {/* Saved Snapshots List */}
-          <div className="space-y-2 border-t border-white/20 pt-4">
+          <div className="space-y-2 border-t border-[var(--rt-border)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider">
               <div className="flex items-center gap-2">
-                <span className="opacity-80">SAVED SNAPSHOT ARCHIVES ({snapshots.length})</span>
-                <span className="text-[10px] opacity-60 font-normal">
+                <span className="text-[var(--rt-text)]">SAVED SNAPSHOT ARCHIVES ({snapshots.length})</span>
+                <span className="text-[10px] rt-muted font-normal">
                   ({snapshots.filter((s) => s.type === 'manual').length} manual, {snapshots.filter((s) => s.type === 'nightly').length} nightly)
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 {snapshots.some((s) => s.type === 'manual') && (
-                  <button
-                    onClick={handleClearManualSnapshots}
-                    className="border border-white/60 text-white hover:bg-white hover:text-black px-2 py-0.5 text-[10px] font-bold uppercase transition-none cursor-pointer"
-                    title="Delete all manual snapshots while keeping nightly archives"
-                  >
-                    [CLEAR MANUAL SNAPSHOTS ({snapshots.filter((s) => s.type === 'manual').length})]
-                  </button>
+                  pendingConfirm === 'clear_manual' ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleClearManualSnapshots}
+                        className="rt-btn-primary px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        [CONFIRM CLEAR]
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingConfirm(null)}
+                        className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        [CANCEL]
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPendingConfirm('clear_manual')}
+                      className="rt-btn-accent px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                      title="Delete all manual snapshots while keeping nightly archives"
+                    >
+                      [CLEAR MANUAL SNAPSHOTS ({snapshots.filter((s) => s.type === 'manual').length})]
+                    </button>
+                  )
                 )}
-                <span className="text-[10px] opacity-60 hidden sm:inline">KEPT IN REGISTRY</span>
+                <span className="text-[10px] rt-muted hidden sm:inline">KEPT IN REGISTRY</span>
               </div>
             </div>
 
@@ -650,25 +757,66 @@ export function BackupManagerModal({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      {pendingConfirm === `restore:${snap.id}` ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleRestoreSnapshot(snap)}
+                            className="rt-badge-active px-2.5 py-1 text-[11px] font-bold uppercase cursor-pointer"
+                          >
+                            [CONFIRM]
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingConfirm(null)}
+                            className="rt-btn-subtle px-2 py-1 text-[11px] uppercase cursor-pointer"
+                          >
+                            [NO]
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingConfirm(`restore:${snap.id}`)}
+                          className="rt-btn-active px-2.5 py-1 text-[11px] font-bold uppercase cursor-pointer"
+                        >
+                          [RESTORE]
+                        </button>
+                      )}
                       <button
-                        onClick={() => handleRestoreSnapshot(snap)}
-                        className="border border-white bg-white text-black px-2.5 py-1 text-[11px] font-bold uppercase hover:bg-white/90 cursor-pointer"
-                      >
-                        [RESTORE]
-                      </button>
-                      <button
+                        type="button"
                         onClick={() => handleDownloadSnapshotFile(snap)}
-                        className="border border-white/40 px-2 py-1 text-[11px] hover:border-white text-white cursor-pointer uppercase"
+                        className="rt-btn-subtle px-2 py-1 text-[11px] cursor-pointer uppercase"
                       >
                         [.JSON]
                       </button>
-                      <button
-                        onClick={(e) => handleDeleteSnapshot(snap, e)}
-                        className="border border-white/30 text-white/70 hover:border-white hover:text-white px-2 py-1 text-[11px] cursor-pointer uppercase"
-                        title="Delete this snapshot"
-                      >
-                        [DELETE]
-                      </button>
+                      {pendingConfirm === `del:${snap.id}` ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteSnapshot(snap, e)}
+                            className="rt-btn-primary px-2 py-1 text-[11px] font-bold uppercase cursor-pointer"
+                          >
+                            [DEL?]
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingConfirm(null)}
+                            className="rt-btn-subtle px-1.5 py-1 text-[11px] uppercase cursor-pointer"
+                          >
+                            [NO]
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingConfirm(`del:${snap.id}`)}
+                          className="rt-btn-accent px-2 py-1 text-[11px] cursor-pointer uppercase"
+                          title="Delete this snapshot"
+                        >
+                          [DELETE]
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -678,11 +826,12 @@ export function BackupManagerModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="border-t border-white p-3 bg-black flex items-center justify-between text-[10px] opacity-70">
-          <span>BACKUP FORMAT: MONOCHROME_EDITORIAL_SNAPSHOT_V1</span>
+        <div className="border-t border-[var(--rt-border)] p-3 bg-[var(--rt-recess)] flex items-center justify-between text-[10px] rt-muted">
+          <span>BACKUP FORMAT: ROUTINE_TRACKER_SNAPSHOT_V1</span>
           <button
+            type="button"
             onClick={onClose}
-            className="hover:text-white uppercase font-bold cursor-pointer"
+            className="rt-btn-subtle px-2.5 py-0.5 uppercase font-bold cursor-pointer"
           >
             [CLOSE MODAL]
           </button>

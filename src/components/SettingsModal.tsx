@@ -55,6 +55,7 @@ import {
 } from '../data/shortcutStore';
 
 import { AppTheme } from '../data/themeStore';
+import { getDisplayUserName } from '../data/userProfileStore';
 
 export type SettingsTab = 'templates' | 'sounds' | 'archive' | 'categories' | 'cloud' | 'system';
 
@@ -65,6 +66,8 @@ interface SettingsModalProps {
   history: MonthLogRecord[];
   theme: AppTheme;
   onSetTheme: (theme: AppTheme) => void;
+  userName: string;
+  onSetUserName: (name: string) => void;
   onApplyTemplate: (template: RoutineTemplate) => void;
   onRestoreSystem: (
     newSchedules: Record<string, DaySchedule>,
@@ -84,6 +87,8 @@ export function SettingsModal({
   history,
   theme,
   onSetTheme,
+  userName,
+  onSetUserName,
   onApplyTemplate,
   onRestoreSystem,
   onPurgeAndStartClean,
@@ -93,6 +98,13 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [toast, setToast] = useState<string | null>(null);
+  const [draftUserName, setDraftUserName] = useState<string>(userName);
+
+  useEffect(() => {
+    if (isOpen) {
+      setDraftUserName(userName);
+    }
+  }, [isOpen, userName]);
 
   // --- Templates State ---
   const [customTemplates, setCustomTemplates] = useState<RoutineTemplate[]>(() =>
@@ -188,11 +200,13 @@ export function SettingsModal({
     getCustomShortcuts()
   );
   const [editingShortcutId, setEditingShortcutId] = useState<keyof ShortcutConfig | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<string | null>(null);
 
   const handleResetAllShortcuts = () => {
     const defaultCfg = resetCustomShortcuts();
     setShortcutsConfig(defaultCfg);
     setEditingShortcutId(null);
+    setPendingConfirm(null);
     showToast('[SHORTCUTS RESET]: All hotkeys restored to standard defaults.');
   };
 
@@ -211,6 +225,7 @@ export function SettingsModal({
       setSoundsConfig(getCustomSoundsConfig());
       setShortcutsConfig(getCustomShortcuts());
       setEditingShortcutId(null);
+      setPendingConfirm(null);
       const currentCode = getOrCreateSyncCode();
       setSyncCode(currentCode);
       setCodeInput(currentCode);
@@ -305,11 +320,10 @@ export function SettingsModal({
   };
 
   const handleDeleteCustomTemplate = (id: string) => {
-    if (window.confirm('Delete this custom routine preset?')) {
-      const updated = deleteCustomTemplate(id);
-      setCustomTemplates(updated);
-      showToast('[REMOVED]: Custom template deleted.');
-    }
+    const updated = deleteCustomTemplate(id);
+    setCustomTemplates(updated);
+    setPendingConfirm(null);
+    showToast('[REMOVED]: Custom template deleted.');
   };
 
   const handleApply = (tpl: RoutineTemplate) => {
@@ -332,17 +346,12 @@ export function SettingsModal({
 
   const handleRestoreSnapshot = (snap: SystemSnapshot) => {
     const snapLabel = snap.displayDate || new Date(snap.createdAt).toLocaleString();
-    if (
-      window.confirm(
-        `RESTORE SNAPSHOT "${snapLabel}"?\nCreated: ${new Date(snap.createdAt).toLocaleString()}\n\nThis will replace the current active schedule and history.`
-      )
-    ) {
-      if (snap.completedMap) {
-        restoreAllCompletedMap(snap.completedMap);
-      }
-      onRestoreSystem(snap.schedules, snap.history || [], snap.createdAt);
-      showToast(`[RESTORED]: System restored to "${snapLabel}".`);
+    if (snap.completedMap) {
+      restoreAllCompletedMap(snap.completedMap);
     }
+    onRestoreSystem(snap.schedules, snap.history || [], snap.createdAt);
+    setPendingConfirm(null);
+    showToast(`[RESTORED]: System restored to "${snapLabel}".`);
   };
 
   const handleDeleteSnapshot = (id: string) => {
@@ -352,11 +361,10 @@ export function SettingsModal({
   };
 
   const handleClearAllManualSnapshots = () => {
-    if (window.confirm('Clear all manual snapshots? Automated nightly snapshots will be retained.')) {
-      clearManualSnapshots();
-      setSnapshots(getSavedSnapshots());
-      showToast('[CLEARED]: Manual snapshots deleted.');
-    }
+    clearManualSnapshots();
+    setSnapshots(getSavedSnapshots());
+    setPendingConfirm(null);
+    showToast('[CLEARED]: Manual snapshots deleted.');
   };
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -400,15 +408,10 @@ export function SettingsModal({
   };
 
   const handleRemoveCategory = (cat: CategoryDefinition) => {
-    if (
-      window.confirm(
-        `DELETE CATEGORY "${cat.label}"?\n\nTasks previously marked with this category will retain their text tag in logs.`
-      )
-    ) {
-      const updated = removeCategory(cat.id);
-      setCategories(updated);
-      showToast(`[DELETED]: Removed category "${cat.label}".`);
-    }
+    const updated = removeCategory(cat.id);
+    setCategories(updated);
+    setPendingConfirm(null);
+    showToast(`[DELETED]: Removed category "${cat.label}".`);
   };
 
   // --- Handlers: Cloud Sync ---
@@ -507,14 +510,9 @@ export function SettingsModal({
 
   // --- Handlers: System ---
   const handlePurge = () => {
-    if (
-      window.confirm(
-        'CRITICAL WARNING: PURGE ALL DATA & START CLEAN?\n\nThis will reset your schedule to zero baseline (0 tasks) and clear all logged history.\n\nType OK to proceed.'
-      )
-    ) {
-      onPurgeAndStartClean();
-      onClose();
-    }
+    setPendingConfirm(null);
+    onPurgeAndStartClean();
+    onClose();
   };
 
   // Calculate current task count
@@ -558,14 +556,12 @@ export function SettingsModal({
         </div>
 
         {/* --- Tab Navigation Bar --- */}
-        <div className="flex border-b-2 border-white bg-black shrink-0 overflow-x-auto text-xs font-bold uppercase divide-x divide-white/40">
+        <div className="flex flex-wrap gap-1.5 p-2.5 border-b border-[var(--rt-border)] bg-[var(--rt-recess)] shrink-0 overflow-x-auto text-xs font-bold uppercase">
           <button
             type="button"
-            onClick={() => setActiveTab('system')}
-            className={`px-3.5 py-2.5 flex items-center gap-2 transition-none cursor-pointer whitespace-nowrap ${
-              activeTab === 'system'
-                ? 'bg-white text-black font-black'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
+            onClick={() => { setActiveTab('system'); setPendingConfirm(null); }}
+            className={`px-3 py-1.5 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === 'system' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
             }`}
           >
             <span>[1] SYSTEM</span>
@@ -573,32 +569,28 @@ export function SettingsModal({
 
           <button
             type="button"
-            onClick={() => setActiveTab('categories')}
-            className={`px-3.5 py-2.5 flex items-center gap-2 transition-none cursor-pointer whitespace-nowrap ${
-              activeTab === 'categories'
-                ? 'bg-white text-black font-black'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
+            onClick={() => { setActiveTab('categories'); setPendingConfirm(null); }}
+            className={`px-3 py-1.5 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === 'categories' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
             }`}
           >
             <span>[2] CATEGORIES</span>
-            <span className="text-[10px] px-1 bg-white/20 text-white font-mono">
+            <span className="rt-kbd">
               {categories.length}
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('cloud')}
-            className={`px-3.5 py-2.5 flex items-center gap-2 transition-none cursor-pointer whitespace-nowrap ${
-              activeTab === 'cloud'
-                ? 'bg-white text-black font-black'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
+            onClick={() => { setActiveTab('cloud'); setPendingConfirm(null); }}
+            className={`px-3 py-1.5 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === 'cloud' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
             }`}
           >
             <span>[3] CLOUD SYNC</span>
             <span
-              className={`text-[9px] px-1 font-mono ${
-                isVaultConfigured() ? 'bg-white text-black' : 'border border-white/50 text-white/60'
+              className={`text-[9px] px-1.5 py-0.5 font-mono font-bold ${
+                isVaultConfigured() ? 'rt-badge-active' : 'rt-kbd'
               }`}
             >
               {isVaultConfigured() ? 'READY' : 'SETUP'}
@@ -607,41 +599,35 @@ export function SettingsModal({
 
           <button
             type="button"
-            onClick={() => setActiveTab('sounds')}
-            className={`px-3.5 py-2.5 flex items-center gap-2 transition-none cursor-pointer whitespace-nowrap ${
-              activeTab === 'sounds'
-                ? 'bg-white text-black font-black'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
+            onClick={() => { setActiveTab('sounds'); setPendingConfirm(null); }}
+            className={`px-3 py-1.5 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === 'sounds' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
             }`}
           >
             <span>[4] SOUNDS</span>
             {(soundsConfig.taskCompleteAudioUrl || soundsConfig.pomodoroCompleteAudioUrl || soundsConfig.breakCompleteAudioUrl) && (
-              <span className="text-[9px] px-1 bg-white/20 font-mono">CUSTOM</span>
+              <span className="rt-kbd">CUSTOM</span>
             )}
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('archive')}
-            className={`px-3.5 py-2.5 flex items-center gap-2 transition-none cursor-pointer whitespace-nowrap ${
-              activeTab === 'archive'
-                ? 'bg-white text-black font-black'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
+            onClick={() => { setActiveTab('archive'); setPendingConfirm(null); }}
+            className={`px-3 py-1.5 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === 'archive' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
             }`}
           >
             <span>[5] ARCHIVE</span>
-            <span className="text-[10px] px-1 bg-white/20 text-white font-mono">
+            <span className="rt-kbd">
               {snapshots.length}
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('templates')}
-            className={`px-3.5 py-2.5 flex items-center gap-2 transition-none cursor-pointer whitespace-nowrap ${
-              activeTab === 'templates'
-                ? 'bg-white text-black font-black'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
+            onClick={() => { setActiveTab('templates'); setPendingConfirm(null); }}
+            className={`px-3 py-1.5 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === 'templates' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
             }`}
           >
             <span>[6] TEMPLATES</span>
@@ -650,12 +636,12 @@ export function SettingsModal({
 
         {/* --- Notification Banner --- */}
         {toast && (
-          <div className="bg-white text-black px-4 py-1.5 text-xs font-bold border-b border-black flex items-center justify-between shrink-0 animate-pulse">
+          <div className="rt-toast px-4 py-2 text-xs font-bold flex items-center justify-between shrink-0">
             <span>{toast}</span>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="text-[10px] font-black underline uppercase cursor-pointer"
+              className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
             >
               [DISMISS]
             </button>
@@ -768,14 +754,33 @@ export function SettingsModal({
                             {tpl.description}
                           </p>
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-white/20">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCustomTemplate(tpl.id)}
-                            className="text-[10px] text-red-400 hover:text-red-300 uppercase underline cursor-pointer"
-                          >
-                            [DELETE]
-                          </button>
+                        <div className="flex items-center justify-between pt-2 border-t border-[var(--rt-border)]">
+                          {pendingConfirm === `tpl:${tpl.id}` ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCustomTemplate(tpl.id)}
+                                className="rt-btn-primary px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                              >
+                                [CONFIRM DEL]
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPendingConfirm(null)}
+                                className="rt-btn-subtle px-1.5 py-0.5 text-[10px] uppercase cursor-pointer"
+                              >
+                                [NO]
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setPendingConfirm(`tpl:${tpl.id}`)}
+                              className="text-[10px] rt-text-accent hover:underline uppercase cursor-pointer font-bold"
+                            >
+                              [DELETE]
+                            </button>
+                          )}
                           {confirmApplyId === tpl.id ? (
                             <div className="flex items-center gap-1.5">
                               <span className="text-[10px] text-yellow-300 uppercase">OVERWRITE?</span>
@@ -1119,48 +1124,65 @@ export function SettingsModal({
 
               {/* Snapshots Table */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-white/30 pb-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-white">
+                <div className="flex items-center justify-between border-b border-[var(--rt-border)] pb-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--rt-text)]">
                     RECORDED SNAPSHOTS ({snapshots.length})
                   </span>
                   {snapshots.some((s) => s.type === 'manual') && (
-                    <button
-                      type="button"
-                      onClick={handleClearAllManualSnapshots}
-                      className="text-[10px] text-red-400 hover:text-red-300 uppercase underline cursor-pointer"
-                    >
-                      [CLEAR MANUAL SNAPSHOTS]
-                    </button>
+                    pendingConfirm === 'clear_manual' ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleClearAllManualSnapshots}
+                          className="rt-btn-primary px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                        >
+                          [CONFIRM CLEAR]
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingConfirm(null)}
+                          className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                        >
+                          [CANCEL]
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPendingConfirm('clear_manual')}
+                        className="text-[10px] rt-text-accent hover:underline uppercase cursor-pointer font-bold"
+                      >
+                        [CLEAR MANUAL SNAPSHOTS]
+                      </button>
+                    )
                   )}
                 </div>
 
                 {snapshots.length === 0 ? (
-                  <div className="border border-dashed border-white/30 p-8 text-center text-xs opacity-60">
+                  <div className="border border-dashed border-[var(--rt-border)] p-8 text-center text-xs rt-muted">
                     NO SNAPSHOTS IN LOCAL LEDGER YET. CLICK [+ CREATE SNAPSHOT NOW] ABOVE.
                   </div>
                 ) : (
-                  <div className="border border-white/30 divide-y divide-white/20 max-h-80 overflow-y-auto">
+                  <div className="rt-recess divide-y divide-[var(--rt-border)] max-h-80 overflow-y-auto">
                     {snapshots.map((snap) => (
                       <div
                         key={snap.id}
-                        className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-white/5 text-xs"
+                        className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--rt-pane)] text-xs"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-white uppercase">
+                            <span className="font-bold text-[var(--rt-text)] uppercase">
                               {snap.displayDate || new Date(snap.createdAt).toLocaleString()}
                             </span>
                             <span
-                              className={`text-[9px] px-1 font-mono uppercase ${
-                                snap.type === 'nightly'
-                                  ? 'bg-white/20 text-white'
-                                  : 'bg-white text-black font-black'
+                              className={`text-[9px] px-1.5 py-0.5 font-mono uppercase font-bold ${
+                                snap.type === 'nightly' ? 'rt-tag' : 'rt-btn-accent'
                               }`}
                             >
                               {snap.type}
                             </span>
                           </div>
-                          <div className="text-[10px] opacity-60">
+                          <div className="text-[10px] rt-muted">
                             {snap.summary?.totalTasks || 0} TASKS ({snap.summary?.scheduledTasks || 0} SCHEDULED) // {snap.summary?.totalHoursTracked || 0}H TRACKED
                           </div>
                         </div>
@@ -1168,22 +1190,41 @@ export function SettingsModal({
                           <button
                             type="button"
                             onClick={() => downloadSnapshotAsJsonFile(snap)}
-                            className="border border-white/40 px-2 py-0.5 text-[10px] uppercase font-bold hover:bg-white hover:text-black cursor-pointer"
+                            className="rt-btn-subtle px-2 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
                             title="Export this snapshot file"
                           >
                             [EXPORT]
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRestoreSnapshot(snap)}
-                            className="border border-white bg-black hover:bg-white hover:text-black px-2 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
-                          >
-                            [RESTORE]
-                          </button>
+                          {pendingConfirm === `snap:${snap.id}` ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleRestoreSnapshot(snap)}
+                                className="rt-badge-active px-2 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
+                              >
+                                [CONFIRM RESTORE]
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPendingConfirm(null)}
+                                className="rt-btn-subtle px-1.5 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
+                              >
+                                [NO]
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setPendingConfirm(`snap:${snap.id}`)}
+                              className="rt-btn-active px-2 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
+                            >
+                              [RESTORE]
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleDeleteSnapshot(snap.id)}
-                            className="border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-black px-1.5 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
+                            className="rt-btn-accent px-1.5 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
                             title="Delete snapshot"
                           >
                             [X]
@@ -1265,13 +1306,32 @@ export function SettingsModal({
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveCategory(cat)}
-                          className="border border-red-500/70 text-red-400 hover:bg-red-500 hover:text-black px-2 py-0.5 text-[10px] font-bold uppercase transition-none cursor-pointer"
-                        >
-                          [REMOVE]
-                        </button>
+                        {pendingConfirm === `cat:${cat.id}` ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCategory(cat)}
+                              className="rt-btn-primary px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                            >
+                              [CONFIRM]
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingConfirm(null)}
+                              className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                            >
+                              [CANCEL]
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPendingConfirm(`cat:${cat.id}`)}
+                            className="rt-btn-accent px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                          >
+                            [REMOVE]
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -1450,8 +1510,66 @@ export function SettingsModal({
                   SYSTEM DOCS, SHORTCUTS &amp; DIAGNOSTICS
                 </h3>
                 <p className="text-xs text-white/70 mt-0.5">
-                  Guidance, keyboard hotkeys, and system initialization controls.
+                  Profile name, themes, keyboard hotkeys, and system controls.
                 </p>
+              </div>
+
+              {/* User Profile Name / Handle */}
+              <div className="rt-pane p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 rt-dashed-b pb-2">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider rt-text-accent block">
+                      [PROFILE // USER NAME]
+                    </span>
+                    <span className="text-[11px] rt-prose">
+                      Shown in the footer. Leave blank to use the default LOCAL_USER label.
+                    </span>
+                  </div>
+                  <span className="rt-tag px-2 py-0.5 text-[10px] font-bold uppercase font-mono">
+                    USER: {getDisplayUserName(userName)}
+                  </span>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    onSetUserName(draftUserName);
+                    showToast(
+                      `[PROFILE UPDATED]: User set to "${getDisplayUserName(draftUserName)}".`
+                    );
+                  }}
+                  className="flex flex-col sm:flex-row gap-2"
+                >
+                  <input
+                    type="text"
+                    maxLength={32}
+                    value={draftUserName}
+                    onChange={(e) => setDraftUserName(e.target.value)}
+                    placeholder="Enter your name or handle (e.g. Alex, dev_01)..."
+                    className="flex-1 rt-input px-3 py-1.5 text-xs font-mono"
+                  />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {userName && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftUserName('');
+                          onSetUserName('');
+                          showToast('[PROFILE RESET]: Reverted to LOCAL_USER.');
+                        }}
+                        className="rt-btn-subtle px-3 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                      >
+                        [CLEAR]
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="rt-btn-primary px-4 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                    >
+                      [SAVE NAME]
+                    </button>
+                  </div>
+                </form>
               </div>
 
               {/* Theme & Visual Appearance Selector */}
@@ -1462,15 +1580,15 @@ export function SettingsModal({
                       [APPEARANCE // THEME MODE]
                     </span>
                     <span className="text-[11px] rt-prose">
-                      Switch between Bare-Metal Crimson Terminal (default) and Classic Monochrome.
+                      Switch between Crimson Terminal, Classic Monochrome, and Obsidian Jewel (default).
                     </span>
                   </div>
                   <span className="rt-tag px-2 py-0.5 text-[10px] font-bold uppercase">
-                    ACTIVE: {theme === 'cyber' ? 'CRIMSON' : 'MONOCHROME'}
+                    ACTIVE: {theme === 'obsidian' ? 'OBSIDIAN JEWEL' : theme === 'cyber' ? 'CRIMSON' : 'MONOCHROME'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -1481,24 +1599,25 @@ export function SettingsModal({
                       theme === 'cyber' ? 'rt-card-accent' : 'rt-card'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase text-[var(--rt-text)]">
                         CRIMSON TERMINAL
                       </span>
                       {theme === 'cyber' && (
-                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase">
+                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase shrink-0">
                           ACTIVE
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] rt-prose leading-relaxed">
-                      Obsidian 3-tier surfaces (#040405 / #0a0a0d), crimson #ff1e38 accents, signal green #00e676 active states, and Chakra Petch + JetBrains Mono typography.
+                      Dark graphite surfaces (#040405 / #0d0d12) with vibrant crimson #ff1e38, neon signal green #00e676, and bright amber #ffb300.
                     </p>
                     <div className="flex items-center gap-1.5 pt-1">
-                      <span className="w-4 h-2.5 border border-[#252228]" style={{ backgroundColor: '#040405' }} />
-                      <span className="w-4 h-2.5 border border-[#252228]" style={{ backgroundColor: '#0a0a0d' }} />
+                      <span className="w-4 h-2.5 border border-[#28252d]" style={{ backgroundColor: '#040405' }} />
+                      <span className="w-4 h-2.5 border border-[#28252d]" style={{ backgroundColor: '#0d0d12' }} />
                       <span className="w-4 h-2.5" style={{ backgroundColor: '#ff1e38' }} />
                       <span className="w-4 h-2.5" style={{ backgroundColor: '#00e676' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#ffb300' }} />
                     </div>
                   </button>
 
@@ -1512,12 +1631,12 @@ export function SettingsModal({
                       theme === 'mono' ? 'rt-card-accent' : 'rt-card'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase text-[var(--rt-text)]">
                         CLASSIC MONOCHROME
                       </span>
                       {theme === 'mono' && (
-                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase">
+                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase shrink-0">
                           ACTIVE
                         </span>
                       )}
@@ -1529,6 +1648,38 @@ export function SettingsModal({
                       <span className="w-4 h-2.5 border border-white/40" style={{ backgroundColor: '#000000' }} />
                       <span className="w-4 h-2.5 border border-white/40" style={{ backgroundColor: '#525252' }} />
                       <span className="w-4 h-2.5" style={{ backgroundColor: '#ffffff' }} />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSetTheme('obsidian');
+                      showToast('[THEME APPLIED]: Obsidian Jewel active.');
+                    }}
+                    className={`p-3.5 text-left cursor-pointer space-y-2 ${
+                      theme === 'obsidian' ? 'rt-card-accent' : 'rt-card'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase text-[var(--rt-text)]">
+                        OBSIDIAN JEWEL
+                      </span>
+                      {theme === 'obsidian' && (
+                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase shrink-0">
+                          ACTIVE
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] rt-prose leading-relaxed">
+                      Pitch-black surfaces (#000000 / #050506) with rich deep crimson #d1151d, deep emerald #12a85a, and burnished amber #e09100.
+                    </p>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <span className="w-4 h-2.5 border border-[#222226]" style={{ backgroundColor: '#000000' }} />
+                      <span className="w-4 h-2.5 border border-[#222226]" style={{ backgroundColor: '#050506' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#d1151d' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#12a85a' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#e09100' }} />
                     </div>
                   </button>
                 </div>
@@ -1558,26 +1709,45 @@ export function SettingsModal({
 
               {/* Keyboard Shortcuts Customizer Manager */}
               <div className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/20 pb-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--rt-border)] pb-2">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-white block">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--rt-text)] block">
                       CUSTOMIZABLE KEYBOARD SHORTCUTS:
                     </span>
-                    <span className="text-[11px] text-white/60">
+                    <span className="text-[11px] rt-muted">
                       Click [EDIT] to rebind any shortcut. Press key when prompt appears.
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleResetAllShortcuts}
-                    className="border border-white/60 text-white hover:bg-white hover:text-black px-3 py-1 text-[10px] font-bold uppercase transition-none cursor-pointer shrink-0"
-                    title="Restore all keyboard shortcuts to system defaults"
-                  >
-                    [RESET ALL TO DEFAULTS]
-                  </button>
+                  {pendingConfirm === 'reset_shortcuts' ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleResetAllShortcuts}
+                        className="rt-btn-primary px-2.5 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        [CONFIRM RESET]
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingConfirm(null)}
+                        className="rt-btn-subtle px-2 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        [CANCEL]
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPendingConfirm('reset_shortcuts')}
+                      className="rt-btn-subtle px-3 py-1 text-[10px] font-bold uppercase cursor-pointer shrink-0"
+                      title="Restore all keyboard shortcuts to system defaults"
+                    >
+                      [RESET ALL TO DEFAULTS]
+                    </button>
+                  )}
                 </div>
 
-                <div className="border border-white/30 text-xs divide-y divide-white/20 bg-black">
+                <div className="rt-recess text-xs divide-y divide-[var(--rt-border)]">
                   {DEFAULT_SHORTCUT_ACTIONS.map((action) => {
                     const currentKey = shortcutsConfig[action.id] || action.defaultKey;
                     const isEditing = editingShortcutId === action.id;
@@ -1587,11 +1757,11 @@ export function SettingsModal({
                       <div
                         key={action.id}
                         className={`p-2.5 flex items-center justify-between gap-3 ${
-                          isEditing ? 'bg-white/10 border-y border-white' : 'hover:bg-white/5'
+                          isEditing ? 'bg-[var(--rt-accent-dim)] border-y border-[var(--rt-accent)]' : 'hover:bg-[var(--rt-pane)]'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <span className="text-white/80 font-medium truncate">
+                          <span className="text-[var(--rt-text)] font-medium truncate">
                             {action.label}
                           </span>
                         </div>
@@ -1599,12 +1769,12 @@ export function SettingsModal({
                         <div className="flex items-center gap-2 shrink-0">
                           {/* Current Key Badge */}
                           <span
-                            className={`font-mono font-bold px-2 py-0.5 border text-xs uppercase ${
+                            className={`font-mono font-bold px-2 py-0.5 text-xs uppercase ${
                               isEditing
-                                ? 'bg-white text-black border-white animate-pulse'
+                                ? 'rt-btn-primary animate-pulse'
                                 : isModified
-                                ? 'bg-white/20 text-white border-white'
-                                : 'bg-black text-white border-white/40'
+                                ? 'rt-btn-accent'
+                                : 'rt-kbd'
                             }`}
                           >
                             {isEditing ? '[PRESS ANY KEY...]' : formatKeyDisplay(currentKey)}
@@ -1620,10 +1790,8 @@ export function SettingsModal({
                                 setEditingShortcutId(action.id);
                               }
                             }}
-                            className={`px-2 py-0.5 text-[10px] font-bold uppercase transition-none cursor-pointer border ${
-                              isEditing
-                                ? 'border-white bg-white text-black'
-                                : 'border-white/60 text-white hover:bg-white hover:text-black'
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer ${
+                              isEditing ? 'rt-btn-primary' : 'rt-btn-subtle'
                             }`}
                           >
                             {isEditing ? '[CANCEL]' : '[EDIT]'}
@@ -1634,7 +1802,7 @@ export function SettingsModal({
                             <button
                               type="button"
                               onClick={() => handleResetSingleShortcut(action.id)}
-                              className="border border-white/40 text-white/60 hover:text-white hover:border-white px-2 py-0.5 text-[10px] font-mono transition-none cursor-pointer"
+                              className="rt-btn-ghost px-2 py-0.5 text-[10px] font-mono cursor-pointer"
                               title={`Reset to default (${formatKeyDisplay(action.defaultKey)})`}
                             >
                               [RESET]
@@ -1648,45 +1816,64 @@ export function SettingsModal({
               </div>
 
               {/* Danger Zone: Purge */}
-              <div className="border-2 border-red-500/60 p-4 bg-red-950/20 space-y-3">
+              <div className="rt-card-accent rt-rail-accent p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="inline-block w-2.5 h-2.5 bg-red-500" />
-                  <span className="text-xs font-bold text-red-400 uppercase tracking-wider">
+                  <span className="inline-block w-2.5 h-2.5 bg-[var(--rt-accent)]" />
+                  <span className="text-xs font-bold rt-text-accent uppercase tracking-wider">
                     DANGER ZONE: SYSTEM RESET &amp; PURGE
                   </span>
                 </div>
-                <p className="text-[11px] text-white/70">
-                  Reset the app to a clean 0-task state. This erases placeholder tasks and resets logs to a baseline.
+                <p className="text-[11px] rt-prose">
+                  Reset the app to a clean 0-task state. This erases all routine tasks and resets logged history to zero.
                 </p>
-                <button
-                  type="button"
-                  onClick={handlePurge}
-                  className="border border-red-500 text-red-400 hover:bg-red-500 hover:text-black px-4 py-2 text-xs font-bold uppercase transition-none cursor-pointer"
-                >
-                  [PURGE ALL DATA &amp; START CLEAN]
-                </button>
+                {pendingConfirm === 'purge' ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handlePurge}
+                      className="rt-btn-primary px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+                    >
+                      [YES, PURGE EVERYTHING NOW]
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingConfirm(null)}
+                      className="rt-btn-subtle px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+                    >
+                      [CANCEL]
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPendingConfirm('purge')}
+                    className="rt-btn-accent px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+                  >
+                    [PURGE ALL DATA &amp; START CLEAN]
+                  </button>
+                )}
               </div>
             </div>
           )}
         </div>
 
         {/* --- Console Footer --- */}
-        <div className="bg-black border-t-2 border-white px-4 py-2.5 flex items-center justify-between text-[11px] font-mono shrink-0">
+        <div className="bg-[var(--rt-recess)] border-t border-[var(--rt-border)] px-4 py-2.5 flex items-center justify-between text-[11px] font-mono shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-white font-bold uppercase">STATUS: ONLINE</span>
-            <span className="hidden sm:inline opacity-50">//</span>
-            <span className="hidden sm:inline text-white/70 uppercase">
-              CODE: <span className="text-white font-bold">{syncCode}</span>
+            <span className="rt-text-active font-bold uppercase">STATUS: ONLINE</span>
+            <span className="hidden sm:inline rt-muted">//</span>
+            <span className="hidden sm:inline rt-muted uppercase">
+              CODE: <span className="text-[var(--rt-text)] font-bold">{syncCode}</span>
             </span>
-            <span className="hidden sm:inline opacity-50">//</span>
-            <span className="hidden sm:inline text-white/70 uppercase">
-              CATEGORIES: <span className="text-white font-bold">{categories.length} ACTIVE</span>
+            <span className="hidden sm:inline rt-muted">//</span>
+            <span className="hidden sm:inline rt-muted uppercase">
+              CATEGORIES: <span className="text-[var(--rt-text)] font-bold">{categories.length} ACTIVE</span>
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="border border-white bg-white text-black hover:bg-white/80 px-4 py-1 text-xs font-black uppercase transition-none cursor-pointer"
+            className="rt-btn-primary px-4 py-1 text-xs font-bold uppercase cursor-pointer"
           >
             [DONE]
           </button>

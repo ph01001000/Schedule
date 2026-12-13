@@ -113,22 +113,23 @@ export function EditTaskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs font-mono text-white"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono text-[var(--rt-text)]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl border-2 border-white bg-black shadow-2xl space-y-0"
+        className="w-full max-w-xl rt-modal max-h-[92vh] overflow-y-auto space-y-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-white text-black px-4 py-2 font-bold flex items-center justify-between text-xs tracking-wider">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-black" />
-            <span>_EDIT_TASK_SPECIFICATION // {task.title.toUpperCase()}</span>
+        <div className="rt-sec-head px-4 py-2.5 font-bold flex items-center justify-between text-xs tracking-wider">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-block w-2.5 h-2.5 rt-sec-dot shrink-0" />
+            <span className="truncate">_EDIT_TASK_SPECIFICATION // {task.title.toUpperCase()}</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="hover:bg-black hover:text-white px-1.5 py-0.5 text-[10px] font-bold cursor-pointer"
+            className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold cursor-pointer shrink-0 uppercase"
           >
             [ESC / CLOSE]
           </button>
@@ -136,18 +137,16 @@ export function EditTaskModal({
 
         <form onSubmit={handleSubmit} className="p-4 md:p-6 space-y-4 text-xs">
           {/* Task Type / Behavior Selection */}
-          <div className="space-y-1.5 border border-white/30 p-2.5 bg-white/5">
-            <span className="text-[10px] opacity-70 uppercase font-bold block">
+          <div className="space-y-1.5 rt-recess p-2.5">
+            <span className="text-[10px] rt-muted uppercase font-bold block">
               TASK TYPE &amp; TRACKING MODE:
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               <button
                 type="button"
                 onClick={() => setTaskType('timed_routine')}
-                className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
-                  taskType === 'timed_routine'
-                    ? 'bg-white text-black border-white'
-                    : 'border-white/30 text-white/70 hover:border-white'
+                className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
+                  taskType === 'timed_routine' ? 'rt-nav-tab-active' : 'rt-nav-tab'
                 }`}
               >
                 [ROUTINE (TIMED)]
@@ -159,10 +158,8 @@ export function EditTaskModal({
                   setTimeSlot(parseSingleNoticeTime(timeSlot).formatted);
                   setDuration(0);
                 }}
-                className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
-                  taskType === 'timed_note'
-                    ? 'bg-white text-black border-white'
-                    : 'border-white/30 text-white/70 hover:border-white'
+                className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
+                  taskType === 'timed_note' ? 'rt-nav-tab-active' : 'rt-nav-tab'
                 }`}
               >
                 [TIMED NOTICE]
@@ -170,10 +167,8 @@ export function EditTaskModal({
               <button
                 type="button"
                 onClick={() => setTaskType('untimed_checklist')}
-                className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
-                  taskType === 'untimed_checklist'
-                    ? 'bg-white text-black border-white'
-                    : 'border-white/30 text-white/70 hover:border-white'
+                className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
+                  taskType === 'untimed_checklist' ? 'rt-nav-tab-active' : 'rt-nav-tab'
                 }`}
               >
                 [CHECKLIST ITEM]
@@ -181,16 +176,14 @@ export function EditTaskModal({
               <button
                 type="button"
                 onClick={() => setTaskType('untimed_note')}
-                className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
-                  taskType === 'untimed_note'
-                    ? 'bg-white text-black border-white'
-                    : 'border-white/30 text-white/70 hover:border-white'
+                className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
+                  taskType === 'untimed_note' ? 'rt-nav-tab-active' : 'rt-nav-tab'
                 }`}
               >
                 [DAILY NOTE]
               </button>
             </div>
-            <p className="text-[9px] opacity-60">
+            <p className="text-[10px] rt-prose">
               {taskType === 'timed_routine' && 'Timed schedule routine with full stopwatch, Pomodoro, and progress tracking.'}
               {taskType === 'timed_note' && 'Milestone notice at a specific time in the schedule. Displays as a dividing line.'}
               {taskType === 'untimed_checklist' && 'All-day to-do in the daily scratchpad. Checkable [ ] / [X], does not affect routine progress.'}
@@ -201,7 +194,7 @@ export function EditTaskModal({
           {/* Title & Category */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[11px] opacity-70 uppercase font-bold block">
+              <label className="text-[11px] rt-muted uppercase font-bold block">
                 TASK TITLE *
               </label>
               <input
@@ -209,7 +202,7 @@ export function EditTaskModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full bg-black border border-white/60 px-3 py-1.5 text-xs text-white focus:border-white focus:outline-none"
+                className="w-full rt-input px-3 py-1.5 text-xs"
               />
             </div>
 
@@ -240,15 +233,15 @@ export function EditTaskModal({
               />
             </div>
           ) : (
-            <div className="border border-white/20 p-2.5 bg-white/5 flex items-center justify-between text-xs">
-              <span className="opacity-70 uppercase font-bold text-[10px]">TIME ASSIGNMENT:</span>
-              <span className="font-mono text-white/80 font-bold">[ANYTIME // ALL-DAY SCRATCHPAD]</span>
+            <div className="rt-recess p-2.5 flex items-center justify-between text-xs">
+              <span className="rt-muted uppercase font-bold text-[10px]">TIME ASSIGNMENT:</span>
+              <span className="font-mono text-[var(--rt-text)] font-bold">[ANYTIME // ALL-DAY SCRATCHPAD]</span>
             </div>
           )}
 
           {/* Details / Notes */}
           <div className="space-y-1">
-            <label className="text-[11px] opacity-70 uppercase font-bold block">
+            <label className="text-[11px] rt-muted uppercase font-bold block">
               DETAILS &amp; NOTES
             </label>
             <textarea
@@ -256,14 +249,14 @@ export function EditTaskModal({
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Instructions, study goals, or resources..."
               rows={2}
-              className="w-full bg-black border border-white/60 px-3 py-1.5 text-xs text-white focus:border-white focus:outline-none"
+              className="w-full rt-input px-3 py-1.5 text-xs"
             />
           </div>
 
           {/* Recurrence & Repeat Days */}
-          <div className="border border-white/20 p-3 space-y-3 bg-white/5">
+          <div className="rt-recess p-3 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] opacity-70 uppercase font-bold">
+              <span className="text-[11px] rt-muted uppercase font-bold">
                 RECURRENCE TYPE:
               </span>
               <div className="flex items-center gap-3">
@@ -272,7 +265,7 @@ export function EditTaskModal({
                     type="radio"
                     checked={isRepetitive}
                     onChange={() => setIsRepetitive(true)}
-                    className="accent-white"
+                    className="accent-[var(--rt-accent)]"
                   />
                   <span>REPETITIVE</span>
                 </label>
@@ -281,7 +274,7 @@ export function EditTaskModal({
                     type="radio"
                     checked={!isRepetitive}
                     onChange={() => setIsRepetitive(false)}
-                    className="accent-white"
+                    className="accent-[var(--rt-accent)]"
                   />
                   <span>ONE-TIME</span>
                 </label>
@@ -289,28 +282,28 @@ export function EditTaskModal({
             </div>
 
             {isRepetitive && (
-              <div className="space-y-2 pt-2 border-t border-white/10">
-                <div className="flex items-center justify-between text-[10px] opacity-70 uppercase">
+              <div className="space-y-2 pt-2 border-t border-[var(--rt-border)]">
+                <div className="flex items-center justify-between text-[10px] rt-muted uppercase">
                   <span>ACTIVE ON DAYS:</span>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setRepeatDays(['mon', 'wed', 'fri'])}
-                      className="border border-white/40 px-1 py-0 hover:bg-white hover:text-black"
+                      className="rt-btn-subtle px-1.5 py-0.5 cursor-pointer"
                     >
                       M/W/F
                     </button>
                     <button
                       type="button"
                       onClick={() => setRepeatDays(['tue', 'thu'])}
-                      className="border border-white/40 px-1 py-0 hover:bg-white hover:text-black"
+                      className="rt-btn-subtle px-1.5 py-0.5 cursor-pointer"
                     >
                       TUE/THU
                     </button>
                     <button
                       type="button"
                       onClick={() => setRepeatDays(allWeekDays)}
-                      className="border border-white/40 px-1 py-0 hover:bg-white hover:text-black"
+                      className="rt-btn-subtle px-1.5 py-0.5 cursor-pointer"
                     >
                       ALL 7 DAYS
                     </button>
@@ -333,10 +326,8 @@ export function EditTaskModal({
                             setRepeatDays([...repeatDays, d]);
                           }
                         }}
-                        className={`px-2 py-1 text-[10px] font-bold border ${
-                          isChecked
-                            ? 'bg-white text-black border-white'
-                            : 'border-white/30 text-white/60 hover:border-white'
+                        className={`px-2 py-1 text-[10px] font-bold cursor-pointer ${
+                          isChecked ? 'rt-nav-tab-active' : 'rt-nav-tab'
                         }`}
                       >
                         {d.toUpperCase()}
@@ -350,18 +341,16 @@ export function EditTaskModal({
 
           {/* Scope Selector if recurring on multiple days */}
           {hasMultipleDays && (
-            <div className="border-2 border-white/50 p-3 bg-white/5 space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider block text-white">
+            <div className="rt-pane rt-rail-accent p-3 space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider block text-[var(--rt-text)]">
                 UPDATE SCOPE (THIS ROUTINE RECURS ON {dayAbbrevs})
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => setScope('today')}
-                  className={`p-2 border text-left cursor-pointer ${
-                    scope === 'today'
-                      ? 'border-white bg-white text-black font-bold'
-                      : 'border-white/30 text-white/70 hover:border-white'
+                  className={`p-2 text-left cursor-pointer ${
+                    scope === 'today' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
                   }`}
                 >
                   <div className="font-bold uppercase">[THIS DAY ONLY]</div>
@@ -373,10 +362,8 @@ export function EditTaskModal({
                 <button
                   type="button"
                   onClick={() => setScope('all')}
-                  className={`p-2 border text-left cursor-pointer ${
-                    scope === 'all'
-                      ? 'border-white bg-white text-black font-bold'
-                      : 'border-white/30 text-white/70 hover:border-white'
+                  className={`p-2 text-left cursor-pointer ${
+                    scope === 'all' ? 'rt-nav-tab-active font-bold' : 'rt-nav-tab'
                   }`}
                 >
                   <div className="font-bold uppercase">[ALL RECURRING DAYS]</div>
@@ -389,28 +376,28 @@ export function EditTaskModal({
           )}
 
           {/* Scheduled vs Parked checkbox */}
-          <div className="flex items-center justify-between pt-2 border-t border-white/20">
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--rt-border)]">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isScheduled}
                 onChange={(e) => setIsScheduled(e.target.checked)}
-                className="accent-white"
+                className="accent-[var(--rt-accent)]"
               />
-              <span className="font-bold text-white">ACTIVE SCHEDULE STATUS</span>
+              <span className="font-bold text-[var(--rt-text)]">ACTIVE SCHEDULE STATUS</span>
             </label>
 
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="border border-white/40 px-3 py-1 text-xs text-white hover:bg-white hover:text-black cursor-pointer"
+                className="rt-btn-subtle px-3 py-1 text-xs font-bold uppercase cursor-pointer"
               >
                 CANCEL
               </button>
               <button
                 type="submit"
-                className="border border-white bg-white text-black px-4 py-1 text-xs font-bold hover:bg-white/90 cursor-pointer"
+                className="rt-btn-primary px-4 py-1 text-xs font-bold uppercase cursor-pointer"
               >
                 SAVE CHANGES
               </button>

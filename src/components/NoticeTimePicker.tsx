@@ -44,16 +44,16 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
   const ampmDisplay = minutesTo12HourString(totalMinutes);
 
   return (
-    <div className="border border-white/60 bg-black p-3 space-y-2 font-mono text-white text-xs">
-      <div className="flex items-center justify-between">
-        <label className="text-[10px] font-bold uppercase tracking-wider opacity-70">
+    <div className="rt-pane p-3 space-y-2 font-mono text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="text-[10px] font-bold uppercase tracking-wider rt-muted">
           MILESTONE / NOTICE TIME (24-HOUR):
         </label>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleNow}
-            className="border border-white/50 px-2 py-0.5 text-[9px] font-bold uppercase hover:bg-white hover:text-black cursor-pointer transition-none"
+            className="rt-btn-subtle px-2 py-0.5 text-[9px] font-bold uppercase cursor-pointer"
             title="Set to Current Time"
           >
             [NOW]
@@ -61,7 +61,7 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
           <button
             type="button"
             onClick={() => handleNudge(-60)}
-            className="border border-white/30 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer"
+            className="rt-btn-subtle px-1.5 py-0.5 text-[9px] font-bold cursor-pointer"
             title="Minus 1 Hour"
           >
             -1h
@@ -69,7 +69,7 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
           <button
             type="button"
             onClick={() => handleNudge(60)}
-            className="border border-white/30 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer"
+            className="rt-btn-subtle px-1.5 py-0.5 text-[9px] font-bold cursor-pointer"
             title="Plus 1 Hour"
           >
             +1h
@@ -77,7 +77,7 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
           <button
             type="button"
             onClick={() => handleNudge(-15)}
-            className="border border-white/30 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer"
+            className="rt-btn-subtle px-1.5 py-0.5 text-[9px] font-bold cursor-pointer"
             title="Minus 15 Minutes"
           >
             -15m
@@ -85,7 +85,7 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
           <button
             type="button"
             onClick={() => handleNudge(15)}
-            className="border border-white/30 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer"
+            className="rt-btn-subtle px-1.5 py-0.5 text-[9px] font-bold cursor-pointer"
             title="Plus 15 Minutes"
           >
             +15m
@@ -93,10 +93,10 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/5 p-2.5 border border-white/20">
+      <div className="rt-recess flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2.5">
         {/* Interactive Hour : Minute block */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-white/10 border border-white/40 px-2 py-1">
+          <div className="rt-input flex items-center px-2 py-1">
             <input
               type="number"
               min={0}
@@ -105,10 +105,10 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
               value={pad(hour)}
               onChange={(e) => handleHourChange(parseInt(e.target.value, 10))}
               onFocus={(e) => e.target.select()}
-              className="w-10 bg-transparent text-center text-lg font-black text-white focus:outline-none focus:bg-white/20 font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 bg-transparent text-center text-lg font-black text-[var(--rt-text)] focus:outline-none focus:bg-[var(--rt-accent-dim)] font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               title="Start Hour (00-23)"
             />
-            <span className="text-lg font-black text-white/70 select-none px-1">:</span>
+            <span className="text-lg font-black rt-muted select-none px-1">:</span>
             <input
               type="number"
               min={0}
@@ -118,29 +118,27 @@ export function NoticeTimePicker({ time, onChange }: NoticeTimePickerProps) {
               value={pad(minute)}
               onChange={(e) => handleMinuteChange(parseInt(e.target.value, 10))}
               onFocus={(e) => e.target.select()}
-              className="w-10 bg-transparent text-center text-lg font-black text-white focus:outline-none focus:bg-white/20 font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 bg-transparent text-center text-lg font-black text-[var(--rt-text)] focus:outline-none focus:bg-[var(--rt-accent-dim)] font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               title="Start Minute (00-59)"
             />
           </div>
 
-          <div className="text-[11px] font-bold text-white/80">
+          <div className="text-[11px] font-bold">
             <span className="font-mono">{formatted}</span>{' '}
-            <span className="text-[10px] text-white/50">({ampmDisplay})</span>
+            <span className="text-[10px] rt-muted">({ampmDisplay})</span>
           </div>
         </div>
 
         {/* Quick Presets */}
         <div className="flex flex-wrap items-center gap-1">
-          <span className="text-[9px] opacity-60 uppercase mr-1">PRESETS:</span>
+          <span className="text-[9px] rt-muted uppercase mr-1">PRESETS:</span>
           {['09:00', '12:00', '14:00', '17:00', '20:00'].map((preset) => (
             <button
               key={preset}
               type="button"
               onClick={() => onChange(preset)}
-              className={`px-1.5 py-0.5 text-[10px] font-bold border transition-none cursor-pointer ${
-                formatted === preset
-                  ? 'border-white bg-white text-black'
-                  : 'border-white/30 text-white/70 hover:border-white hover:text-white'
+              className={`px-1.5 py-0.5 text-[10px] font-bold transition-none cursor-pointer ${
+                formatted === preset ? 'rt-nav-tab-active' : 'rt-nav-tab'
               }`}
             >
               {preset}

@@ -175,6 +175,10 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                   <span className="rt-prose text-xs">Cloud Sync Menu (Pull / Push)</span>
                 </div>
                 <div className="flex items-center justify-between">
+                  <kbd className="rt-kbd">{formatKeyDisplay(cfg.cycle_theme)}</kbd>
+                  <span className="rt-prose text-xs">Cycle Theme (Obsidian / Crimson / Mono)</span>
+                </div>
+                <div className="flex items-center justify-between">
                   <kbd className="rt-kbd">[ESC]</kbd>
                   <span className="rt-prose text-xs">Dismiss Modals / Clear Filter</span>
                 </div>

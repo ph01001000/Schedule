@@ -109,22 +109,22 @@ export function TaskTimeBlockPicker({
       {/* 24-Hour Start & End Blocks */}
       <div className="grid grid-cols-2 gap-2">
         {/* START TIME (24-HOUR) */}
-        <div className="border border-white/60 bg-black p-2 space-y-1.5">
+        <div className="rt-pane p-2 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="text-[10px] font-bold uppercase tracking-wider">
               START TIME (24H)
             </span>
             <button
               type="button"
               onClick={handleStartNow}
-              className="border border-white/40 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer uppercase font-bold"
+              className="rt-btn-subtle px-1.5 py-0.5 text-[9px] cursor-pointer uppercase font-bold"
               title="Set to Current Time"
             >
               [NOW]
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-1 bg-white/10 border border-white/30 py-1.5 px-2">
+          <div className="rt-recess flex items-center justify-center gap-1 py-1.5 px-2">
             <input
               type="number"
               min={0}
@@ -133,10 +133,10 @@ export function TaskTimeBlockPicker({
               value={pad(startHour)}
               onChange={(e) => handleStartHourChange(parseInt(e.target.value, 10))}
               onFocus={(e) => e.target.select()}
-              className="w-10 bg-transparent text-center text-lg font-black text-white focus:outline-none focus:bg-white/20 font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 bg-transparent text-center text-lg font-black text-[var(--rt-text)] focus:outline-none focus:bg-[var(--rt-accent-dim)] font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               title="Start Hour (00-23)"
             />
-            <span className="text-lg font-black text-white/70 select-none">:</span>
+            <span className="text-lg font-black rt-muted select-none">:</span>
             <input
               type="number"
               min={0}
@@ -146,30 +146,30 @@ export function TaskTimeBlockPicker({
               value={pad(startMin)}
               onChange={(e) => handleStartMinChange(parseInt(e.target.value, 10))}
               onFocus={(e) => e.target.select()}
-              className="w-10 bg-transparent text-center text-lg font-black text-white focus:outline-none focus:bg-white/20 font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 bg-transparent text-center text-lg font-black text-[var(--rt-text)] focus:outline-none focus:bg-[var(--rt-accent-dim)] font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               title="Start Minute (00-59)"
             />
-            <span className="text-[10px] text-white/40 font-bold ml-1 uppercase">HRS</span>
+            <span className="text-[10px] rt-muted font-bold ml-1 uppercase">HRS</span>
           </div>
         </div>
 
         {/* END TIME (24-HOUR) */}
-        <div className="border border-white/60 bg-black p-2 space-y-1.5">
+        <div className="rt-pane p-2 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="text-[10px] font-bold uppercase tracking-wider">
               END TIME (24H)
             </span>
             <button
               type="button"
               onClick={() => handleEndNudge(30)}
-              className="border border-white/40 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer font-bold"
+              className="rt-btn-subtle px-1.5 py-0.5 text-[9px] cursor-pointer font-bold"
               title="Add 30m to End Time"
             >
               +30m
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-1 bg-white/10 border border-white/30 py-1.5 px-2">
+          <div className="rt-recess flex items-center justify-center gap-1 py-1.5 px-2">
             <input
               type="number"
               min={0}
@@ -178,10 +178,10 @@ export function TaskTimeBlockPicker({
               value={pad(endHour)}
               onChange={(e) => handleEndHourChange(parseInt(e.target.value, 10))}
               onFocus={(e) => e.target.select()}
-              className="w-10 bg-transparent text-center text-lg font-black text-white focus:outline-none focus:bg-white/20 font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 bg-transparent text-center text-lg font-black text-[var(--rt-text)] focus:outline-none focus:bg-[var(--rt-accent-dim)] font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               title="End Hour (00-23)"
             />
-            <span className="text-lg font-black text-white/70 select-none">:</span>
+            <span className="text-lg font-black rt-muted select-none">:</span>
             <input
               type="number"
               min={0}
@@ -191,19 +191,19 @@ export function TaskTimeBlockPicker({
               value={pad(endMin)}
               onChange={(e) => handleEndMinChange(parseInt(e.target.value, 10))}
               onFocus={(e) => e.target.select()}
-              className="w-10 bg-transparent text-center text-lg font-black text-white focus:outline-none focus:bg-white/20 font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 bg-transparent text-center text-lg font-black text-[var(--rt-text)] focus:outline-none focus:bg-[var(--rt-accent-dim)] font-mono [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               title="End Minute (00-59)"
             />
-            <span className="text-[10px] text-white/40 font-bold ml-1 uppercase">HRS</span>
+            <span className="text-[10px] rt-muted font-bold ml-1 uppercase">HRS</span>
           </div>
         </div>
       </div>
 
       {/* COMPACT PLANNED ESTIMATE (DURATION) */}
-      <div className="border border-white/40 bg-white/5 p-2 space-y-1.5">
+      <div className="rt-recess p-2 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-white uppercase tracking-wider">
+            <span className="text-[10px] font-bold uppercase tracking-wider">
               ESTIMATE:
             </span>
             <div className="flex items-center gap-1">
@@ -241,11 +241,11 @@ export function TaskTimeBlockPicker({
                     e.currentTarget.blur();
                   }
                 }}
-                className="w-16 bg-white/10 border border-white/40 text-white font-mono text-xs font-black px-1.5 py-0.5 text-center focus:outline-none focus:border-white focus:bg-white/20"
+                className="rt-input w-16 font-mono text-xs font-black px-1.5 py-0.5 text-center"
                 title="Type minutes directly (e.g. 120)"
               />
-              <span className="text-[10px] text-white/70 font-mono font-bold">m</span>
-              <span className="text-[10px] text-white/50 font-mono">({formatDurationHuman(currentDuration)})</span>
+              <span className="text-[10px] rt-muted font-mono font-bold">m</span>
+              <span className="text-[10px] rt-muted font-mono">({formatDurationHuman(currentDuration)})</span>
             </div>
           </div>
 
@@ -253,7 +253,7 @@ export function TaskTimeBlockPicker({
             <button
               type="button"
               onClick={() => handleEstimateChange(currentDuration - 15)}
-              className="border border-white/40 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer font-bold"
+              className="rt-btn-subtle px-1.5 py-0.5 text-[9px] cursor-pointer font-bold"
               title="-15 mins"
             >
               -15m
@@ -261,7 +261,7 @@ export function TaskTimeBlockPicker({
             <button
               type="button"
               onClick={() => handleEstimateChange(currentDuration + 15)}
-              className="border border-white/40 px-1.5 py-0.5 text-[9px] hover:bg-white hover:text-black cursor-pointer font-bold"
+              className="rt-btn-subtle px-1.5 py-0.5 text-[9px] cursor-pointer font-bold"
               title="+15 mins"
             >
               +15m
@@ -286,10 +286,8 @@ export function TaskTimeBlockPicker({
                 key={item.val}
                 type="button"
                 onClick={() => handleEstimateChange(item.val)}
-                className={`px-1.5 py-0.5 text-[9px] border transition-none cursor-pointer uppercase font-bold ${
-                  isSelected
-                    ? 'border-white bg-white text-black'
-                    : 'border-white/30 bg-black text-white hover:border-white hover:bg-white/20'
+                className={`px-1.5 py-0.5 text-[9px] transition-none cursor-pointer uppercase font-bold ${
+                  isSelected ? 'rt-nav-tab-active' : 'rt-nav-tab'
                 }`}
               >
                 {item.label}

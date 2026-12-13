@@ -103,45 +103,46 @@ export function RecurringRoutinesManagerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs font-mono text-white"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono text-[var(--rt-text)]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] flex flex-col border-2 border-white bg-black shadow-2xl"
+        className="w-full max-w-3xl max-h-[90vh] flex flex-col rt-modal overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Terminal Header */}
-        <div className="bg-white text-black px-4 py-2 flex items-center justify-between font-bold text-xs uppercase shrink-0">
+        <div className="rt-sec-head px-4 py-2.5 flex items-center justify-between font-bold text-xs uppercase shrink-0">
           <div className="flex items-center gap-2">
+            <span className="inline-block w-2 h-2 rt-sec-dot" />
             <span>_RECURRING_ROUTINES_MANAGER</span>
-            <span className="text-[10px] opacity-75 font-normal">
+            <span className="text-[10px] rt-sec-head-sub font-normal">
               [{allRoutines.length} UNIQUE ROUTINES IN CYCLE]
             </span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-black font-black text-xs hover:opacity-60 transition-none cursor-pointer"
+            className="rt-btn-subtle px-2 py-0.5 text-xs font-bold cursor-pointer uppercase"
           >
             [X]
           </button>
         </div>
 
         {/* Action bar / filters */}
-        <div className="p-4 border-b border-white/20 bg-black flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <p className="text-xs opacity-75 max-w-md">
+        <div className="p-4 border-b border-[var(--rt-border)] bg-[var(--rt-recess)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <p className="text-xs rt-prose max-w-md">
             Deschedule or delete recurring tasks globally so you don&apos;t have to manually remove them everyday.
           </p>
 
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-[10px] opacity-60 uppercase mr-1">VIEW:</span>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-[10px] rt-muted uppercase mr-1">VIEW:</span>
             {(['all', 'active', 'parked'] as const).map((mode) => (
               <button
                 key={mode}
+                type="button"
                 onClick={() => setFilter(mode)}
-                className={`px-2 py-0.5 text-xs font-bold uppercase transition-none cursor-pointer border ${
-                  filter === mode
-                    ? 'bg-white text-black border-white'
-                    : 'border-white/30 text-white/70 hover:border-white'
+                className={`px-2 py-0.5 text-xs font-bold uppercase cursor-pointer ${
+                  filter === mode ? 'rt-nav-tab-active' : 'rt-nav-tab'
                 }`}
               >
                 {mode}
@@ -149,8 +150,9 @@ export function RecurringRoutinesManagerModal({
             ))}
             {allRoutines.length > 0 && (
               <button
+                type="button"
                 onClick={() => setShowConfirmRemoveAll(true)}
-                className="ml-2 border border-red-500/60 bg-red-950/40 text-red-300 hover:bg-red-600 hover:text-white px-2 py-0.5 text-[10px] uppercase font-bold cursor-pointer transition-none"
+                className="ml-1 rt-btn-accent px-2 py-0.5 text-[10px] uppercase font-bold cursor-pointer"
                 title="Completely remove all tasks across all 7 days"
               >
                 [REMOVE ALL (ALL DAYS)]
@@ -161,24 +163,26 @@ export function RecurringRoutinesManagerModal({
 
         {/* Confirmation banner for Complete Removal */}
         {showConfirmRemoveAll && (
-          <div className="p-4 border-b border-red-500 bg-red-950/40 space-y-3 shrink-0">
-            <div className="flex items-center gap-2 text-red-400 font-bold text-xs">
-              <span className="w-2 h-2 bg-red-500 animate-pulse" />
+          <div className="p-4 border-b border-[var(--rt-accent)] bg-[var(--rt-accent-dim)] space-y-3 shrink-0">
+            <div className="flex items-center gap-2 rt-text-accent font-bold text-xs">
+              <span className="w-2 h-2 bg-[var(--rt-accent)] animate-pulse" />
               <span>CONFIRM COMPLETE REMOVAL ACROSS ALL 7 DAYS:</span>
             </div>
-            <p className="text-xs text-white/90">
+            <p className="text-xs text-[var(--rt-text)]">
               Permanently erase all {allRoutines.length} routine(s) across all days. Tasks with 0 hours logged will be removed from schedules, metrics, and audit. Tasks with logged work will retain their tracked hours in history.
             </p>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleRemoveAllTasksAcrossAllDays}
-                className="border border-red-500 bg-red-600 text-white px-3 py-1 text-xs font-bold uppercase hover:bg-red-500 cursor-pointer"
+                className="rt-btn-primary px-3 py-1 text-xs font-bold uppercase cursor-pointer"
               >
                 CONFIRM REMOVE ALL
               </button>
               <button
+                type="button"
                 onClick={() => setShowConfirmRemoveAll(false)}
-                className="border border-white/40 px-3 py-1 text-xs text-white hover:bg-white hover:text-black cursor-pointer font-bold uppercase"
+                className="rt-btn-subtle px-3 py-1 text-xs cursor-pointer font-bold uppercase"
               >
                 CANCEL
               </button>
@@ -189,7 +193,7 @@ export function RecurringRoutinesManagerModal({
         {/* Scrollable routine list */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filtered.length === 0 ? (
-            <div className="p-8 border border-white/20 text-center text-xs opacity-60">
+            <div className="p-8 border border-dashed border-[var(--rt-border)] text-center text-xs rt-muted">
               NO ROUTINES MATCH THE SELECTED FILTER.
             </div>
           ) : (
@@ -198,25 +202,25 @@ export function RecurringRoutinesManagerModal({
               return (
                 <div
                   key={routine.title}
-                  className={`border p-3.5 space-y-3 transition-none ${
+                  className={`p-3.5 space-y-3 ${
                     routine.isAllDescheduled
-                      ? 'border-white/20 bg-white/5 opacity-60 hover:opacity-100'
-                      : 'border-white bg-black'
+                      ? 'rt-recess rt-rail-warn opacity-75 hover:opacity-100'
+                      : 'rt-card rt-rail-active'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-white">
+                        <span className="rt-title text-sm">
                           {routine.title}
                         </span>
-                        <span className="text-[10px] uppercase border border-white/30 px-1 py-0 opacity-75">
+                        <span className="text-[10px] uppercase rt-tag px-1 py-0">
                           {routine.category}
                         </span>
-                        <span className="text-xs font-mono opacity-60">
+                        <span className="text-xs font-mono rt-muted">
                           [{routine.timeSlot}]
                         </span>
-                        <span className="text-[10px] opacity-60">
+                        <span className="text-[10px] rt-muted">
                           {routine.durationMinutes}m planned
                         </span>
                       </div>
@@ -224,17 +228,17 @@ export function RecurringRoutinesManagerModal({
                       {/* Status indicator */}
                       <div className="mt-1 flex items-center gap-2 text-[11px]">
                         {routine.isAllScheduled && (
-                          <span className="text-white font-bold bg-white/20 px-1.5 py-0 text-[10px]">
+                          <span className="rt-btn-active font-bold px-1.5 py-0 text-[10px]">
                             ACTIVE EVERYWHERE
                           </span>
                         )}
                         {routine.isAllDescheduled && (
-                          <span className="border border-white/40 text-white/60 px-1.5 py-0 text-[10px]">
+                          <span className="rt-btn-warn px-1.5 py-0 text-[10px] font-bold">
                             PARKED GLOBALLY
                           </span>
                         )}
                         {routine.isPartiallyScheduled && (
-                          <span className="bg-white text-black font-bold px-1.5 py-0 text-[10px]">
+                          <span className="rt-btn-accent font-bold px-1.5 py-0 text-[10px]">
                             PARTIALLY SCHEDULED
                           </span>
                         )}
@@ -244,11 +248,10 @@ export function RecurringRoutinesManagerModal({
                     {/* Global action buttons */}
                     <div className="flex items-center gap-2 self-start sm:self-center">
                       <button
+                        type="button"
                         onClick={() => handleGlobalToggle(routine)}
-                        className={`px-2.5 py-1 text-xs font-bold border transition-none cursor-pointer uppercase ${
-                          routine.isAllDescheduled
-                            ? 'bg-white text-black border-white'
-                            : 'border-white/40 text-white hover:border-white'
+                        className={`px-2.5 py-1 text-xs font-bold cursor-pointer uppercase ${
+                          routine.isAllDescheduled ? 'rt-btn-active' : 'rt-btn-subtle'
                         }`}
                         title={
                           routine.isAllDescheduled
@@ -261,8 +264,9 @@ export function RecurringRoutinesManagerModal({
 
                       {!isDeleting ? (
                         <button
+                          type="button"
                           onClick={() => setConfirmDeleteTitle(routine.title)}
-                          className="px-2 py-1 text-xs font-bold border border-white/30 text-white/70 hover:border-white hover:text-white transition-none cursor-pointer uppercase"
+                          className="rt-btn-accent px-2 py-1 text-xs font-bold cursor-pointer uppercase"
                           title="Delete permanently from all days"
                         >
                           [DELETE ALL]
@@ -270,14 +274,16 @@ export function RecurringRoutinesManagerModal({
                       ) : (
                         <div className="flex items-center gap-1">
                           <button
+                            type="button"
                             onClick={() => handleDeleteForever(routine)}
-                            className="px-2 py-1 text-xs font-black border-2 border-white bg-white text-black transition-none cursor-pointer uppercase"
+                            className="rt-btn-primary px-2 py-1 text-xs font-bold cursor-pointer uppercase"
                           >
                             [CONFIRM DELETE]
                           </button>
                           <button
+                            type="button"
                             onClick={() => setConfirmDeleteTitle(null)}
-                            className="px-1.5 py-1 text-xs border border-white/40 text-white hover:bg-white hover:text-black cursor-pointer"
+                            className="rt-btn-subtle px-1.5 py-1 text-xs cursor-pointer"
                           >
                             [NO]
                           </button>
@@ -287,8 +293,8 @@ export function RecurringRoutinesManagerModal({
                   </div>
 
                   {/* Day-by-Day Matrix Chips */}
-                  <div className="pt-2 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="text-[10px] opacity-60 uppercase mr-1">
+                  <div className="pt-2 border-t border-[var(--rt-border)] flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="text-[10px] rt-muted uppercase mr-1">
                       DAYS SCHEDULED:
                     </span>
                     {(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as DayKey[]).map((dKey) => {
@@ -297,7 +303,7 @@ export function RecurringRoutinesManagerModal({
                         return (
                           <span
                             key={dKey}
-                            className="px-1.5 py-0.5 border border-white/10 text-[10px] opacity-20 uppercase font-mono"
+                            className="px-1.5 py-0.5 border border-[var(--rt-border)] text-[10px] rt-muted opacity-35 uppercase font-mono"
                           >
                             {dKey}
                           </span>
@@ -307,11 +313,12 @@ export function RecurringRoutinesManagerModal({
                       return (
                         <button
                           key={dKey}
+                          type="button"
                           onClick={() => handleToggleDay(routine, dKey, dayRec.isScheduled)}
-                          className={`px-2 py-0.5 border text-[11px] font-bold uppercase transition-none cursor-pointer font-mono ${
+                          className={`px-2 py-0.5 text-[11px] font-bold uppercase cursor-pointer font-mono ${
                             dayRec.isScheduled
-                              ? 'bg-white text-black border-white'
-                              : 'border-white/30 text-white/50 line-through hover:text-white hover:border-white'
+                              ? 'rt-badge-active'
+                              : 'rt-btn-subtle line-through opacity-70 hover:opacity-100'
                           }`}
                           title={`Click to toggle ${dKey.toUpperCase()} scheduling`}
                         >
@@ -327,13 +334,14 @@ export function RecurringRoutinesManagerModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-white/20 bg-black flex items-center justify-between text-xs shrink-0">
-          <div className="text-[11px] opacity-60">
+        <div className="p-4 border-t border-[var(--rt-border)] bg-[var(--rt-recess)] flex items-center justify-between text-xs shrink-0">
+          <div className="text-[11px] rt-muted">
             Changes save automatically to your persistent schedule.
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="border border-white bg-white text-black px-4 py-1 font-bold uppercase cursor-pointer"
+            className="rt-btn-primary px-4 py-1 font-bold uppercase cursor-pointer"
           >
             [DONE]
           </button>

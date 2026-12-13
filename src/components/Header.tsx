@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { formatTerminalTimestamp, getDayKeyFromDate } from '../utils/ascii';
 import { DaySchedule, ActiveTab } from '../types';
-import { AppTheme } from '../data/themeStore';
+import { AppTheme, THEME_META, getNextTheme } from '../data/themeStore';
+import { getCustomShortcuts } from '../data/shortcutStore';
 
 interface HeaderProps {
   activeView: ActiveTab;
@@ -90,7 +91,7 @@ export function Header({
                   <span className="text-sm leading-none font-bold">⇅</span>
                   <span>SYNC</span>
                   {syncCode && (
-                    <span className="bg-black/30 border border-white/35 text-white px-1.5 py-0.5 text-[10px] font-mono tracking-wider">
+                    <span className="rt-sync-code-badge px-1.5 py-0.5 text-[10px] font-mono tracking-wider">
                       {syncCode}
                     </span>
                   )}
@@ -172,24 +173,26 @@ export function Header({
           )}
 
           {/* Top Quick Theme Toggle */}
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="rt-btn-subtle px-2.5 py-1 text-xs cursor-pointer uppercase font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            title={
-              theme === 'cyber'
-                ? 'Switch to Classic Monochrome theme'
-                : 'Switch to Crimson Terminal theme'
-            }
-          >
-            <span
-              className="inline-block w-2 h-2 shrink-0"
-              style={{
-                backgroundColor: theme === 'cyber' ? '#ff1e38' : '#ffffff',
-              }}
-            />
-            <span>{theme === 'cyber' ? 'THEME: CRIMSON' : 'THEME: MONO'}</span>
-          </button>
+          {(() => {
+            const themeKey = (getCustomShortcuts().cycle_theme || 'm').toUpperCase();
+            return (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="rt-btn-subtle px-2.5 py-1 text-xs cursor-pointer uppercase font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                title={`Switch theme to ${THEME_META[getNextTheme(theme)].name} (Hotkey: ${themeKey})`}
+              >
+                <kbd className="rt-kbd">{themeKey === ' ' ? 'SPACE' : themeKey}</kbd>
+                <span
+                  className="inline-block w-2 h-2 shrink-0"
+                  style={{
+                    backgroundColor: THEME_META[theme].swatchColor,
+                  }}
+                />
+                <span>THEME: {THEME_META[theme].shortLabel}</span>
+              </button>
+            );
+          })()}
         </div>
       </div>
     </header>

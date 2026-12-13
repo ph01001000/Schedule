@@ -36,6 +36,13 @@ export function SyncChoiceModal({
   const [currentUrl, setCurrentUrl] = useState<string>(() => getVaultScriptUrl());
   const [isEditingUrl, setIsEditingUrl] = useState<boolean>(() => !getVaultScriptUrl());
   const [urlInput, setUrlInput] = useState<string>(() => getVaultScriptUrl());
+  const [pendingAction, setPendingAction] = useState<'fetch' | 'upload' | 'clear_url' | null>(null);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      setPendingAction(null);
+    }
+  }, [isOpen]);
 
   // Keydown listener to close Sync Menu on ESC or U
   React.useEffect(() => {
@@ -113,28 +120,26 @@ export function SyncChoiceModal({
   };
 
   const handleClearUrl = () => {
-    if (window.confirm('REMOVE THE STORED GOOGLE DRIVE WEBHOOK URL FROM THIS DEVICE?')) {
-      setVaultScriptUrl('');
-      setCurrentUrl('');
-      setUrlInput('');
-      setIsEditingUrl(true);
-      setFeedback('[WEBHOOK URL REMOVED FROM THIS DEVICE]');
-      setTimeout(() => setFeedback(null), 3000);
-    }
+    setVaultScriptUrl('');
+    setCurrentUrl('');
+    setUrlInput('');
+    setIsEditingUrl(true);
+    setPendingAction(null);
+    setFeedback('[WEBHOOK URL REMOVED FROM THIS DEVICE]');
+    setTimeout(() => setFeedback(null), 3000);
   };
 
-  const handleFetchClick = async () => {
+  const handleRequestFetch = () => {
     if (!currentUrl.trim()) {
       setIsEditingUrl(true);
       setFeedback('SETUP REQUIRED: PLEASE PASTE AND SAVE YOUR GOOGLE DRIVE WEBHOOK URL FIRST.');
       return;
     }
+    setPendingAction('fetch');
+  };
 
-    const confirmFetch = window.confirm(
-      `[CONFIRM FETCH FROM CLOUD]\n\nDo you wish to FETCH data from Google Drive (Sync Code: ${syncCode})?\n\nThis will download the cloud version and update this device's schedule and checkmarks.\n(A local safety backup will be saved in your archive first).`
-    );
-    if (!confirmFetch) return;
-
+  const handleConfirmFetch = async () => {
+    setPendingAction(null);
     try {
       await onFetchFromCloud();
       onClose();
@@ -144,18 +149,17 @@ export function SyncChoiceModal({
     }
   };
 
-  const handleUploadClick = async () => {
+  const handleRequestUpload = () => {
     if (!currentUrl.trim()) {
       setIsEditingUrl(true);
       setFeedback('SETUP REQUIRED: PLEASE PASTE AND SAVE YOUR GOOGLE DRIVE WEBHOOK URL FIRST.');
       return;
     }
+    setPendingAction('upload');
+  };
 
-    const confirmUpload = window.confirm(
-      `[CONFIRM UPLOAD TO CLOUD]\n\nDo you wish to UPLOAD this device's data to Google Drive (Sync Code: ${syncCode})?\n\nThis will overwrite the cloud backup with your latest local schedule and checkmarks.`
-    );
-    if (!confirmUpload) return;
-
+  const handleConfirmUpload = async () => {
+    setPendingAction(null);
     try {
       await onUploadToCloud();
       onClose();
@@ -244,13 +248,32 @@ export function SyncChoiceModal({
                     [SAVE &amp; ACTIVATE ON THIS DEVICE]
                   </button>
                   {hasConfiguredUrl && (
-                    <button
-                      type="button"
-                      onClick={handleClearUrl}
-                      className="rt-btn-accent px-2 py-1.5 text-[10px] font-bold uppercase cursor-pointer"
-                    >
-                      [REMOVE]
-                    </button>
+                    pendingAction === 'clear_url' ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleClearUrl}
+                          className="rt-btn-primary px-2 py-1.5 text-[10px] font-bold uppercase cursor-pointer"
+                        >
+                          [CONFIRM REMOVE]
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingAction(null)}
+                          className="rt-btn-subtle px-2 py-1.5 text-[10px] font-bold uppercase cursor-pointer"
+                        >
+                          [CANCEL]
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPendingAction('clear_url')}
+                        className="rt-btn-accent px-2 py-1.5 text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        [REMOVE]
+                      </button>
+                    )
                   )}
                 </div>
               </form>
@@ -327,58 +350,118 @@ export function SyncChoiceModal({
           {/* 2 Primary Choices */}
           <div className="space-y-3 pt-1">
             {/* Option 1: FETCH FROM CLOUD */}
-            <button
-              onClick={handleFetchClick}
-              disabled={isBusy}
-              className={`w-full rt-card-active p-4 text-left cursor-pointer disabled:opacity-50 group flex items-start gap-3 ${
-                hasConfiguredUrl ? '' : 'opacity-65 hover:opacity-100'
-              }`}
-            >
-              <span className="text-xl font-bold rt-text-active leading-none mt-0.5">
-                ⬇
-              </span>
-              <div className="flex-1 space-y-1">
-                <div className="text-xs md:text-sm font-bold uppercase tracking-wider flex items-center justify-between text-[var(--rt-text)]">
-                  <span>[FETCH FROM CLOUD] (PULL)</span>
-                  <span className="text-[10px] rt-btn-active px-1.5 py-0.5 font-bold">
-                    OPENING APP
-                  </span>
+            {pendingAction === 'fetch' ? (
+              <div className="rt-card-active rt-rail-active p-4 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider rt-text-active">
+                  [CONFIRM FETCH FROM CLOUD — CODE: {syncCode}]
                 </div>
                 <p className="text-[11px] rt-prose leading-relaxed">
-                  Download the latest routine, checkmarks, and time logs from Google Drive onto this device.
+                  Download the cloud version from Google Drive and update this device&apos;s schedule, checkmarks, todos, and habits. A local safety backup is saved in your archive first.
                 </p>
-                <div className="text-[10px] rt-muted uppercase tracking-wide">
-                  → Use when you first open this device to get changes made on your other device.
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleConfirmFetch}
+                    disabled={isBusy}
+                    className="rt-badge-active px-3 py-1.5 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+                  >
+                    [YES, FETCH NOW]
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingAction(null)}
+                    disabled={isBusy}
+                    className="rt-btn-subtle px-3 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                  >
+                    [CANCEL]
+                  </button>
                 </div>
               </div>
-            </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleRequestFetch}
+                disabled={isBusy}
+                className={`w-full rt-card-active p-4 text-left cursor-pointer disabled:opacity-50 group flex items-start gap-3 ${
+                  hasConfiguredUrl ? '' : 'opacity-65 hover:opacity-100'
+                }`}
+              >
+                <span className="text-xl font-bold rt-text-active leading-none mt-0.5">
+                  ⬇
+                </span>
+                <div className="flex-1 space-y-1">
+                  <div className="text-xs md:text-sm font-bold uppercase tracking-wider flex items-center justify-between text-[var(--rt-text)]">
+                    <span>[FETCH FROM CLOUD] (PULL)</span>
+                    <span className="text-[10px] rt-btn-active px-1.5 py-0.5 font-bold">
+                      OPENING APP
+                    </span>
+                  </div>
+                  <p className="text-[11px] rt-prose leading-relaxed">
+                    Download the latest routine, checkmarks, and time logs from Google Drive onto this device.
+                  </p>
+                  <div className="text-[10px] rt-muted uppercase tracking-wide">
+                    → Use when you first open this device to get changes made on your other device.
+                  </div>
+                </div>
+              </button>
+            )}
 
             {/* Option 2: UPLOAD TO CLOUD */}
-            <button
-              onClick={handleUploadClick}
-              disabled={isBusy}
-              className={`w-full rt-card-accent p-4 text-left cursor-pointer disabled:opacity-50 group flex items-start gap-3 ${
-                hasConfiguredUrl ? '' : 'opacity-65 hover:opacity-100'
-              }`}
-            >
-              <span className="text-xl font-bold rt-text-accent leading-none mt-0.5">
-                ⬆
-              </span>
-              <div className="flex-1 space-y-1">
-                <div className="text-xs md:text-sm font-bold uppercase tracking-wider flex items-center justify-between text-[var(--rt-text)]">
-                  <span>[UPLOAD TO CLOUD] (PUSH)</span>
-                  <span className="text-[10px] rt-btn-primary px-1.5 py-0.5 font-bold">
-                    DONE EDITING
-                  </span>
+            {pendingAction === 'upload' ? (
+              <div className="rt-card-accent rt-rail-accent p-4 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider rt-text-accent">
+                  [CONFIRM UPLOAD TO CLOUD — CODE: {syncCode}]
                 </div>
                 <p className="text-[11px] rt-prose leading-relaxed">
-                  Upload your current routine, checkmarks, and time logs from this device to Google Drive.
+                  Overwrite the Google Drive backup for code <strong className="text-[var(--rt-text)]">{syncCode}</strong> with this device&apos;s current schedule, checkmarks, and logs.
                 </p>
-                <div className="text-[10px] rt-muted uppercase tracking-wide">
-                  → Use when you finish making changes on this device to update the cloud.
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleConfirmUpload}
+                    disabled={isBusy}
+                    className="rt-btn-primary px-3 py-1.5 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+                  >
+                    [YES, UPLOAD NOW]
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingAction(null)}
+                    disabled={isBusy}
+                    className="rt-btn-subtle px-3 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                  >
+                    [CANCEL]
+                  </button>
                 </div>
               </div>
-            </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleRequestUpload}
+                disabled={isBusy}
+                className={`w-full rt-card-accent p-4 text-left cursor-pointer disabled:opacity-50 group flex items-start gap-3 ${
+                  hasConfiguredUrl ? '' : 'opacity-65 hover:opacity-100'
+                }`}
+              >
+                <span className="text-xl font-bold rt-text-accent leading-none mt-0.5">
+                  ⬆
+                </span>
+                <div className="flex-1 space-y-1">
+                  <div className="text-xs md:text-sm font-bold uppercase tracking-wider flex items-center justify-between text-[var(--rt-text)]">
+                    <span>[UPLOAD TO CLOUD] (PUSH)</span>
+                    <span className="text-[10px] rt-btn-primary px-1.5 py-0.5 font-bold">
+                      DONE EDITING
+                    </span>
+                  </div>
+                  <p className="text-[11px] rt-prose leading-relaxed">
+                    Upload your current routine, checkmarks, and time logs from this device to Google Drive.
+                  </p>
+                  <div className="text-[10px] rt-muted uppercase tracking-wide">
+                    → Use when you finish making changes on this device to update the cloud.
+                  </div>
+                </div>
+              </button>
+            )}
           </div>
 
           {/* Footer info */}

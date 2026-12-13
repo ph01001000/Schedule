@@ -601,7 +601,7 @@ export function TodoListView() {
                   <span>[_DONE // COMPLETED TO-DOS]</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono opacity-80">[{doneList.length} COMPLETED]</span>
+                  <span className="font-mono rt-sec-head-sub">[{doneList.length} COMPLETED]</span>
                   {metrics.done > 0 && (
                     <button
                       type="button"

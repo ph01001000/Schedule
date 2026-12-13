@@ -36,11 +36,23 @@ export function collectAllCompletedMap(): Record<string, string[]> {
           key === 'routine_tracker_habits_v1' ||
           key === 'routine_tracker_habit_logs_v1' ||
           key === 'routine_tracker_todos_v1' ||
-          key === 'routine_tracker_theme_v1')
+          key === 'routine_tracker_theme_v1' ||
+          key === 'routine_tracker_user_name_v1')
       ) {
         const raw = localStorage.getItem(key);
         if (raw) {
-          map[key] = JSON.parse(raw);
+          if (
+            key === 'routine_tracker_theme_v1' ||
+            key === 'routine_tracker_user_name_v1'
+          ) {
+            map[key] = raw;
+          } else {
+            try {
+              map[key] = JSON.parse(raw);
+            } catch {
+              map[key] = raw;
+            }
+          }
         }
       }
     }
@@ -60,7 +72,15 @@ export function restoreAllCompletedMap(map: Record<string, any>): void {
         key.startsWith('routine_tracker_')
           ? key
           : `alt_routine_completed_${key}`;
-      localStorage.setItem(storageKey, JSON.stringify(data));
+      if (
+        (storageKey === 'routine_tracker_theme_v1' ||
+          storageKey === 'routine_tracker_user_name_v1') &&
+        typeof data === 'string'
+      ) {
+        localStorage.setItem(storageKey, data);
+      } else {
+        localStorage.setItem(storageKey, JSON.stringify(data));
+      }
     } catch {
       // ignore
     }
@@ -84,7 +104,31 @@ export function createSnapshot(
     for (const t of schedule.tasks) {
       totalTasks++;
       if (t.isScheduled !== false) scheduledTasks++;
-      totalMinutes += t.timeSpentMinutes || 0;
+    }
+  }
+
+  // Sum genuine tracked time from hierarchical history records
+  for (const month of history) {
+    if (typeof month.totalTimeMinutes === 'number' && month.totalTimeMinutes > 0) {
+      totalMinutes += month.totalTimeMinutes;
+    } else if (Array.isArray(month.weeks)) {
+      for (const week of month.weeks) {
+        for (const day of week.days || []) {
+          totalMinutes += day.totalTimeMinutes || 0;
+        }
+      }
+    }
+  }
+
+  // Include any direct task audit minutes stored in completedMap
+  const directAudit = completedMap['alt_routine_direct_task_audit_time_v1'] as unknown as
+    | Record<string, number>
+    | undefined;
+  if (directAudit && typeof directAudit === 'object' && !Array.isArray(directAudit)) {
+    for (const mins of Object.values(directAudit)) {
+      if (typeof mins === 'number' && mins > 0) {
+        totalMinutes += mins;
+      }
     }
   }
 

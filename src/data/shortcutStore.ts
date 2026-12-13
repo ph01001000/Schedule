@@ -18,6 +18,7 @@ export interface ShortcutConfig {
   open_settings: string;
   open_sync: string;
   open_shortcuts: string;
+  cycle_theme: string;
   toggle_timer: string;
   toggle_complete: string;
   log_time: string;
@@ -57,6 +58,7 @@ export const DEFAULT_SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: 'open_shortcuts', label: 'Toggle Shortcuts Cheat Sheet', category: 'system', defaultKey: 'k', displayDefault: '[K] / [?]' },
   { id: 'open_settings', label: 'Open / Close Settings Console', category: 'system', defaultKey: 's', displayDefault: '[S]' },
   { id: 'open_sync', label: 'Open / Close Cloud Sync Menu', category: 'system', defaultKey: 'u', displayDefault: '[U]' },
+  { id: 'cycle_theme', label: 'Cycle Color Theme (Obsidian / Crimson / Mono)', category: 'system', defaultKey: 'm', displayDefault: '[M]' },
 ];
 
 export const DEFAULT_SHORTCUTS: ShortcutConfig = {
@@ -71,6 +73,7 @@ export const DEFAULT_SHORTCUTS: ShortcutConfig = {
   open_settings: 's',
   open_sync: 'u',
   open_shortcuts: 'k',
+  cycle_theme: 'm',
   toggle_timer: ' ',
   toggle_complete: 'x',
   log_time: 'l',

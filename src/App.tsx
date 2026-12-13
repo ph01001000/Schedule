@@ -42,11 +42,24 @@ import {
   getVaultLastSync,
 } from './services/driveVaultService';
 import { getCustomShortcuts, isMatchingKey } from './data/shortcutStore';
-import { AppTheme, loadTheme, saveTheme, applyThemeToDocument } from './data/themeStore';
+import {
+  AppTheme,
+  THEME_META,
+  getNextTheme,
+  loadTheme,
+  saveTheme,
+  applyThemeToDocument,
+} from './data/themeStore';
+import {
+  loadUserName,
+  saveUserName,
+  getDisplayUserName,
+} from './data/userProfileStore';
 import { ActiveTab, DaySchedule, MonthLogRecord } from './types';
 
 export default function App() {
   const [theme, setTheme] = useState<AppTheme>(() => loadTheme());
+  const [userName, setUserName] = useState<string>(() => loadUserName());
   const [activeView, setActiveView] = useState<ActiveTab>('tracker');
   const [selectedDay, setSelectedDay] = useState<string>(() => getDayKeyFromDate());
   const [isBackupOpen, setIsBackupOpen] = useState<boolean>(false);
@@ -66,6 +79,7 @@ export default function App() {
   const [isQuickSyncing, setIsQuickSyncing] = useState<boolean>(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
   const [syncCode, setSyncCode] = useState<string>(() => getOrCreateSyncCode());
+  const [dataRevision, setDataRevision] = useState<number>(0);
 
   // Persistent schedules state
   const [schedules, setSchedules] = useState<Record<string, DaySchedule>>(() => {
@@ -88,7 +102,12 @@ export default function App() {
   };
 
   const handleToggleTheme = () => {
-    handleSetTheme(theme === 'cyber' ? 'mono' : 'cyber');
+    handleSetTheme(getNextTheme(theme));
+  };
+
+  const handleSetUserName = (nextName: string) => {
+    const saved = saveUserName(nextName);
+    setUserName(saved);
   };
 
   // Check and run automatic nightly backup when user uses app at night
@@ -111,6 +130,7 @@ export default function App() {
     setSchedules(cleanSchedules);
     setHistory(cleanHistory);
     setLocalLastModified();
+    setDataRevision((r) => r + 1);
     setSyncToast('[CLEAN SLATE]: All placeholder data purged. System reset to zero baseline.');
     setTimeout(() => setSyncToast(null), 5000);
   };
@@ -136,6 +156,9 @@ export default function App() {
     if (restoredIso) {
       setLocalLastModified(restoredIso);
     }
+    setTheme(loadTheme());
+    setUserName(loadUserName());
+    setDataRevision((r) => r + 1);
   };
 
   // Two-Option Google Drive Sync: User directly chooses Fetch (Pull) or Upload (Push)
@@ -258,8 +281,8 @@ export default function App() {
         return;
       }
 
-      // Ignore other hotkeys when user is actively typing inside an input element
-      if (isInput) {
+      // Ignore other hotkeys when user is actively typing inside an input element or holding modifier keys
+      if (isInput || e.metaKey || e.ctrlKey || e.altKey) {
         return;
       }
 
@@ -353,6 +376,16 @@ export default function App() {
         e.preventDefault();
         setIsSyncChoiceOpen(true);
       }
+
+      // Cycle Theme (Obsidian -> Crimson -> Mono)
+      if (isMatchingKey(e.key, shortcuts.cycle_theme)) {
+        e.preventDefault();
+        setTheme((prev) => {
+          const next = getNextTheme(prev);
+          saveTheme(next);
+          return next;
+        });
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -407,42 +440,44 @@ export default function App() {
 
         {/* Main Content Area */}
         <main className="flex-1 w-full pb-8">
-          {activeView === 'tracker' && (
-            <TrackerView
-              selectedDay={selectedDay}
-              setSelectedDay={setSelectedDay}
-              schedules={schedules}
-              onUpdateSchedules={handleUpdateSchedules}
-              onRefreshHistory={handleRefreshHistory}
-              onOpenTemplates={() => setIsTemplatesOpen(true)}
-              onOpenBulkIngest={() => setIsBulkIngestOpen(true)}
-              isAnyModalOpen={isAnyModalOpen}
-            />
-          )}
+          <div key={dataRevision}>
+            {activeView === 'tracker' && (
+              <TrackerView
+                selectedDay={selectedDay}
+                setSelectedDay={setSelectedDay}
+                schedules={schedules}
+                onUpdateSchedules={handleUpdateSchedules}
+                onRefreshHistory={handleRefreshHistory}
+                onOpenTemplates={() => setIsTemplatesOpen(true)}
+                onOpenBulkIngest={() => setIsBulkIngestOpen(true)}
+                isAnyModalOpen={isAnyModalOpen}
+              />
+            )}
 
-          {activeView === 'todos' && (
-            <TodoListView />
-          )}
+            {activeView === 'todos' && (
+              <TodoListView />
+            )}
 
-          {activeView === 'hierarchy' && (
-            <HierarchicalMetricsView
-              history={history}
-              onRefresh={handleRefreshHistory}
-            />
-          )}
+            {activeView === 'hierarchy' && (
+              <HierarchicalMetricsView
+                history={history}
+                onRefresh={handleRefreshHistory}
+              />
+            )}
 
-          {activeView === 'task_audit' && (
-            <TaskTimeAuditView
-              schedules={schedules}
-              history={history}
-              onRefresh={handleRefreshHistory}
-              onUpdateSchedules={handleUpdateSchedules}
-            />
-          )}
+            {activeView === 'task_audit' && (
+              <TaskTimeAuditView
+                schedules={schedules}
+                history={history}
+                onRefresh={handleRefreshHistory}
+                onUpdateSchedules={handleUpdateSchedules}
+              />
+            )}
 
-          {activeView === 'habits' && (
-            <HabitTrackerView />
-          )}
+            {activeView === 'habits' && (
+              <HabitTrackerView />
+            )}
+          </div>
         </main>
 
         {/* Bulk Ingest Modal */}
@@ -477,6 +512,10 @@ export default function App() {
         <SystemWalkthroughModal
           isOpen={isTutorialOpen}
           onClose={() => setIsTutorialOpen(false)}
+          userName={userName}
+          onChangeUserName={handleSetUserName}
+          theme={theme}
+          onSetTheme={handleSetTheme}
           onPurgeAndStartClean={handlePurgeAndStartClean}
         />
 
@@ -500,6 +539,8 @@ export default function App() {
           history={history}
           theme={theme}
           onSetTheme={handleSetTheme}
+          userName={userName}
+          onSetUserName={handleSetUserName}
           onApplyTemplate={handleApplyTemplate}
           onRestoreSystem={handleRestoreSystem}
           onPurgeAndStartClean={handlePurgeAndStartClean}
@@ -524,7 +565,7 @@ export default function App() {
 
         {/* Editorial Aesthetic Footer */}
         <footer className="mt-8 pt-4 border-t border-[var(--rt-border)] flex flex-col md:flex-row justify-between items-start md:items-end text-[10px] tracking-widest rt-muted gap-2">
-          <div>USER: CS_3RD_YEAR_STUDENT // ROOT_ACCESS_GRANTED</div>
+          <div>USER: {getDisplayUserName(userName)}</div>
           <button
             type="button"
             onClick={() => setIsShortcutsOpen(true)}
@@ -533,7 +574,7 @@ export default function App() {
           >
             HOTKEYS: [1] TRACKER  [2] TODOS  [3] HIERARCHY  [4] TASK_AUDIT  [5] HABITS  [K] CHEAT_SHEET
           </button>
-          <div>LOC: 127.0.0.1 // THEME: {theme === 'cyber' ? 'CRIMSON' : 'MONOCHROME'}</div>
+          <div>LOC: 127.0.0.1 // THEME: {THEME_META[theme].shortLabel}</div>
           <div className="font-bold rt-text-active">_ CMD: READY</div>
         </footer>
       </div>
