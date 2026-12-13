@@ -356,27 +356,27 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
     const currentTask = scheduledTasks.find((t) => t.id === selectedTaskId);
 
     return (
-      <div className="border border-white bg-black">
-        <div className="bg-white text-black text-xs px-4 py-1 font-bold flex items-center justify-between">
+      <div className={isRunning ? 'rt-card-active' : 'rt-pane'}>
+        <div className={`${isRunning ? 'rt-sec-head-active' : 'rt-sec-head'} text-xs px-4 py-1.5 font-bold flex items-center justify-between`}>
           <div className="flex items-center gap-2">
-            {isRunning && <span className="inline-block w-2 h-2 bg-black animate-ping" />}
-            <span>_POMODORO_SESSION_ENGINE</span>
+            {isRunning && <span className="inline-block w-2 h-2 bg-current animate-ping" />}
+            <span>[_POMODORO_SESSION_ENGINE]</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono font-bold">
+            <span className="text-[10px] font-mono font-bold rt-sec-head-sub">
               [{pomodoroCount} CYCLES]
             </span>
           </div>
         </div>
 
-        <div className="p-4 space-y-3 font-mono text-white text-xs">
+        <div className="p-4 space-y-3 font-mono text-xs">
           {/* Task Selection Dropdown */}
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <label className="text-[10px] opacity-60 uppercase font-bold block">
+              <label className="text-[10px] rt-muted uppercase font-bold block">
                 ATTACH TO SCHEDULED TASK:
               </label>
-              <span className="text-[9px] text-white/50 uppercase">
+              <span className="text-[9px] rt-muted uppercase">
                 {isRunning ? 'LOCKED DURING SESSION' : 'SELECT TARGET TASK'}
               </span>
             </div>
@@ -388,13 +388,13 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
                 selectedTaskIdRef.current = e.target.value;
               }}
               disabled={isRunning}
-              className="w-full bg-black border border-white/50 px-2.5 py-1 text-xs text-white focus:border-white focus:outline-none disabled:opacity-50 uppercase cursor-pointer"
+              className="w-full rt-input px-2.5 py-1 text-xs disabled:opacity-50 uppercase cursor-pointer"
             >
               {scheduledTasks.length === 0 ? (
                 <option value="">NO ACTIVE SCHEDULED TASKS</option>
               ) : (
                 scheduledTasks.map((t) => (
-                  <option key={t.id} value={t.id} className="bg-black text-white">
+                  <option key={t.id} value={t.id} className="bg-[#0a0a0d] text-white">
                     {t.title} [{t.time}] ({t.timeSpentMinutes || 0}m/{t.durationMinutes}m)
                   </option>
                 ))
@@ -407,10 +407,8 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
             <button
               onClick={() => handleSelectPreset('focus_25')}
               disabled={isRunning}
-              className={`py-1 text-[10px] border font-bold uppercase transition-none cursor-pointer ${
-                preset === 'focus_25'
-                  ? 'bg-white text-black border-white'
-                  : 'border-white/30 text-white/70 hover:border-white'
+              className={`py-1 text-[10px] font-bold uppercase cursor-pointer ${
+                preset === 'focus_25' ? 'rt-nav-tab-active' : 'rt-nav-tab'
               }`}
             >
               25m FOCUS
@@ -418,10 +416,8 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
             <button
               onClick={() => handleSelectPreset('deep_50')}
               disabled={isRunning}
-              className={`py-1 text-[10px] border font-bold uppercase transition-none cursor-pointer ${
-                preset === 'deep_50'
-                  ? 'bg-white text-black border-white'
-                  : 'border-white/30 text-white/70 hover:border-white'
+              className={`py-1 text-[10px] font-bold uppercase cursor-pointer ${
+                preset === 'deep_50' ? 'rt-nav-tab-active' : 'rt-nav-tab'
               }`}
             >
               50m DEEP
@@ -429,10 +425,8 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
             <button
               onClick={() => handleSelectPreset('short_break')}
               disabled={isRunning}
-              className={`py-1 text-[10px] border font-bold uppercase transition-none cursor-pointer ${
-                preset === 'short_break'
-                  ? 'bg-white text-black border-white'
-                  : 'border-white/30 text-white/70 hover:border-white'
+              className={`py-1 text-[10px] font-bold uppercase cursor-pointer ${
+                preset === 'short_break' ? 'rt-nav-tab-active' : 'rt-nav-tab'
               }`}
             >
               5m BREAK
@@ -440,10 +434,8 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
             <button
               onClick={() => handleSelectPreset('long_break')}
               disabled={isRunning}
-              className={`py-1 text-[10px] border font-bold uppercase transition-none cursor-pointer ${
-                preset === 'long_break'
-                  ? 'bg-white text-black border-white'
-                  : 'border-white/30 text-white/70 hover:border-white'
+              className={`py-1 text-[10px] font-bold uppercase cursor-pointer ${
+                preset === 'long_break' ? 'rt-nav-tab-active' : 'rt-nav-tab'
               }`}
             >
               15m BREAK
@@ -451,23 +443,23 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
           </div>
 
           {/* Large Countdown Display */}
-          <div className="border border-white/30 bg-black p-3 text-center space-y-1">
-            <div className="text-3xl md:text-4xl font-black tracking-widest text-white font-mono">
+          <div className="rt-recess p-3 text-center space-y-1">
+            <div className={`text-3xl md:text-4xl font-black tracking-widest font-mono ${isRunning ? 'rt-text-active' : 'text-[var(--rt-text)]'}`}>
               {timeFormatted}
             </div>
-            <div className="text-[10px] opacity-60 uppercase tracking-wider">
+            <div className="text-[10px] rt-muted uppercase tracking-wider">
               {preset.includes('break') ? 'RECOVERY INTERVAL' : `DEEP FOCUS // ${currentTask?.title || 'ACTIVE'}`}
             </div>
-            <div className="text-xs font-mono font-bold pt-1 overflow-x-auto select-none">
+            <div className={`text-xs font-mono font-bold pt-1 overflow-x-auto select-none ${isRunning ? 'rt-text-active' : 'rt-text-accent'}`}>
               {asciiBar}
             </div>
-            <div className="text-[10px] opacity-50">
+            <div className="text-[10px] rt-muted">
               {elapsedSeconds}s / {totalSeconds}s ({progressPercent}%)
             </div>
           </div>
 
           {justCompletedAlert && (
-            <div className="bg-white text-black p-2 text-center text-[10px] font-bold tracking-tight border border-white">
+            <div className="rt-badge-active p-2 text-center text-[10px] font-bold tracking-tight">
               {justCompletedAlert}
             </div>
           )}
@@ -476,10 +468,8 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
           <div className="flex items-center gap-2 pt-1">
             <button
               onClick={handleTogglePlayPause}
-              className={`flex-1 py-1.5 text-xs font-bold border transition-none cursor-pointer uppercase ${
-                isRunning
-                  ? 'bg-black text-white border-white animate-pulse'
-                  : 'bg-white text-black border-white hover:bg-white/90'
+              className={`flex-1 py-1.5 text-xs font-bold cursor-pointer uppercase ${
+                isRunning ? 'rt-btn-active' : 'rt-btn-primary'
               }`}
             >
               {isRunning ? '[PAUSE (P)]' : '[START POMODORO (P)]'}
@@ -487,7 +477,7 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
 
             <button
               onClick={handleReset}
-              className="border border-white/40 px-2.5 py-1.5 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer font-bold uppercase"
+              className="rt-btn-subtle px-2.5 py-1.5 text-xs cursor-pointer font-bold uppercase"
               title="Reset Pomodoro Timer & Auto-Log Elapsed Worked Time (Hotkey: R)"
             >
               [RESET (R)]
@@ -496,7 +486,7 @@ export const PomodoroTimer = forwardRef<PomodoroTimerHandle, PomodoroTimerProps>
             {isRunning && (
               <button
                 onClick={handleFinishEarly}
-                className="border border-white/40 px-2.5 py-1.5 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer font-bold uppercase"
+                className="rt-btn-accent px-2.5 py-1.5 text-xs cursor-pointer font-bold uppercase"
                 title="Log completed portion to task and stop"
               >
                 [LOG &amp; STOP]

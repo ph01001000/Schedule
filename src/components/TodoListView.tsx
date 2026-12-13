@@ -175,11 +175,11 @@ export function TodoListView() {
         <form
           key={item.id}
           onSubmit={handleSaveEdit}
-          className="border-2 border-white bg-white/5 p-3 space-y-2.5"
+          className="rt-card-accent p-3.5 space-y-2.5"
         >
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase opacity-75">
-            <span>_EDIT_TODO_ITEM</span>
-            <span>[ENTER TO SAVE // ESC TO CANCEL]</span>
+          <div className="flex items-center justify-between text-[10px] font-bold uppercase">
+            <span className="rt-text-accent">[_EDIT_TODO_ITEM]</span>
+            <span className="rt-muted">[ENTER TO SAVE // ESC TO CANCEL]</span>
           </div>
 
           <input
@@ -194,7 +194,7 @@ export function TodoListView() {
               }
             }}
             placeholder="To-do title..."
-            className="w-full bg-black border border-white px-3 py-1.5 text-xs text-white focus:outline-none font-bold"
+            className="w-full rt-input px-3 py-1.5 text-xs font-bold"
             autoFocus
           />
 
@@ -209,20 +209,20 @@ export function TodoListView() {
               }
             }}
             placeholder="Optional notes or sub-details..."
-            className="w-full bg-black border border-white/40 px-3 py-1.5 text-xs text-white focus:border-white focus:outline-none placeholder:text-white/35"
+            className="w-full rt-input px-3 py-1.5 text-xs rt-prose"
           />
 
           <div className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={handleCancelEdit}
-              className="border border-white/40 px-3 py-1 text-[10px] font-bold uppercase hover:bg-white hover:text-black cursor-pointer"
+              className="rt-btn-subtle px-3 py-1 text-[10px] font-bold uppercase cursor-pointer"
             >
               [CANCEL]
             </button>
             <button
               type="submit"
-              className="border border-white bg-white text-black px-3 py-1 text-[10px] font-black uppercase hover:bg-white/90 cursor-pointer"
+              className="rt-btn-primary px-3 py-1 text-[10px] font-black uppercase cursor-pointer"
             >
               [SAVE CHANGES]
             </button>
@@ -234,12 +234,12 @@ export function TodoListView() {
     return (
       <div
         key={item.id}
-        className={`border p-3 transition-none flex items-start justify-between gap-3 ${
+        className={`group p-3.5 flex items-start justify-between gap-3 ${
           item.completed
-            ? 'border-white/20 bg-black opacity-65 hover:opacity-90'
+            ? 'rt-recess rt-rail-active opacity-65 hover:opacity-100'
             : item.pinned
-            ? 'border-white bg-white/10 ring-1 ring-white/40'
-            : 'border-white/35 bg-black hover:border-white/80'
+            ? 'rt-card-accent rt-rail-accent'
+            : 'rt-card rt-rail-muted'
         }`}
       >
         {/* Left: Checkbox + Title + Optional Notes */}
@@ -247,10 +247,8 @@ export function TodoListView() {
           <button
             type="button"
             onClick={() => handleToggle(item)}
-            className={`shrink-0 px-2 py-0.5 text-xs font-black border cursor-pointer transition-none mt-0.5 ${
-              item.completed
-                ? 'border-white bg-white text-black'
-                : 'border-white/60 text-white hover:border-white hover:bg-white hover:text-black'
+            className={`shrink-0 px-2 py-0.5 text-xs font-black cursor-pointer mt-0.5 ${
+              item.completed ? 'rt-btn-active' : 'rt-btn-subtle'
             }`}
             title={item.completed ? 'Mark as undone' : 'Mark as done'}
             aria-label={item.completed ? `Uncheck ${item.title}` : `Check ${item.title}`}
@@ -261,14 +259,14 @@ export function TodoListView() {
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               {item.pinned && !item.completed && (
-                <span className="bg-white text-black text-[9px] font-black uppercase px-1.5 py-0.5 shrink-0">
-                  [PINNED]
+                <span className="rt-btn-accent text-[9px] font-black uppercase px-1.5 py-0.5 shrink-0">
+                  PINNED
                 </span>
               )}
               <span
                 onClick={() => handleStartEdit(item)}
-                className={`text-xs sm:text-sm font-bold break-words cursor-pointer hover:underline ${
-                  item.completed ? 'line-through text-white/70' : 'text-white'
+                className={`rt-title text-sm sm:text-[15px] break-words cursor-pointer hover:text-[var(--rt-accent)] transition-colors ${
+                  item.completed ? 'line-through rt-muted' : ''
                 }`}
                 title="Click to edit text"
               >
@@ -279,20 +277,20 @@ export function TodoListView() {
             {item.notes && (
               <p
                 onClick={() => handleStartEdit(item)}
-                className={`text-[11px] leading-relaxed whitespace-pre-wrap break-words cursor-pointer ${
-                  item.completed ? 'text-white/45 line-through' : 'text-white/65'
+                className={`text-xs rt-prose leading-relaxed whitespace-pre-wrap break-words cursor-pointer ${
+                  item.completed ? 'line-through opacity-70' : ''
                 }`}
               >
                 {item.notes}
               </p>
             )}
 
-            <div className="text-[9px] uppercase opacity-40 font-mono flex items-center gap-2">
-              <span>ADDED: {formatShortTimestamp(item.createdAt)}</span>
+            <div className="text-[10px] uppercase rt-muted font-mono flex items-center gap-2 pt-0.5">
+              <span>ADDED {formatShortTimestamp(item.createdAt)}</span>
               {item.completed && item.completedAt && (
                 <>
-                  <span>•</span>
-                  <span>DONE: {formatShortTimestamp(item.completedAt)}</span>
+                  <span>·</span>
+                  <span className="rt-text-active">DONE {formatShortTimestamp(item.completedAt)}</span>
                 </>
               )}
             </div>
@@ -300,36 +298,34 @@ export function TodoListView() {
         </div>
 
         {/* Right: Pin, Edit, Delete Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="rt-actions-quiet flex items-center gap-1.5 shrink-0">
           {!item.completed && (
             <button
               type="button"
               onClick={() => handleTogglePin(item)}
-              className={`text-[10px] font-bold uppercase px-1.5 py-0.5 border cursor-pointer transition-none ${
-                item.pinned
-                  ? 'border-white bg-white text-black'
-                  : 'border-white/30 text-white/60 hover:border-white hover:text-white'
+              className={`text-[10px] font-bold uppercase px-1.5 py-0.5 cursor-pointer ${
+                item.pinned ? 'rt-btn-accent' : 'rt-btn-ghost'
               }`}
               title={item.pinned ? 'Unpin from top' : 'Pin to top of Undone list'}
             >
-              {item.pinned ? '[UNPIN]' : '[PIN]'}
+              {item.pinned ? 'UNPIN' : 'PIN'}
             </button>
           )}
           <button
             type="button"
             onClick={() => handleStartEdit(item)}
-            className="text-[10px] text-white/60 hover:text-white font-bold uppercase px-1.5 py-0.5 border border-transparent hover:border-white/40 cursor-pointer"
+            className="rt-btn-ghost text-[10px] font-bold uppercase px-1.5 py-0.5 cursor-pointer"
             title="Edit to-do"
           >
-            [EDIT]
+            EDIT
           </button>
           <button
             type="button"
             onClick={() => setDeletingTodo(item)}
-            className="text-[10px] text-white/60 hover:text-red-400 font-bold uppercase px-1.5 py-0.5 border border-transparent hover:border-red-400/50 cursor-pointer"
+            className="rt-btn-ghost hover:!border-[var(--rt-accent)] hover:!text-[var(--rt-accent)] text-[10px] font-bold uppercase px-1.5 py-0.5 cursor-pointer"
             title="Delete to-do"
           >
-            [DEL]
+            DEL
           </button>
         </div>
       </div>
@@ -340,18 +336,18 @@ export function TodoListView() {
   const showDoneSection = filterMode === 'all' || filterMode === 'done';
 
   return (
-    <div className="space-y-6 font-mono text-white">
+    <div className="space-y-6 font-mono">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="border-2 border-white bg-white text-black p-3 text-xs font-bold flex items-center justify-between shadow-lg">
+        <div className="rt-toast p-3 text-xs font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-black animate-pulse" />
+            <span className="inline-block w-2 h-2 rt-sec-dot animate-pulse" />
             <span>{toastMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-[10px] font-black uppercase px-2 py-0.5 border border-black hover:bg-black hover:text-white cursor-pointer"
+            className="rt-btn-subtle text-[10px] font-black uppercase px-2 py-0.5 cursor-pointer"
           >
             [DISMISS]
           </button>
@@ -359,24 +355,27 @@ export function TodoListView() {
       )}
 
       {/* Main Banner Header */}
-      <div className="border border-white bg-black">
-        <div className="bg-white text-black text-xs px-4 py-1.5 font-bold flex items-center justify-between">
+      <div className="rt-pane">
+        <div className="rt-sec-head text-xs px-4 py-1.5 font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-black inline-block" />
-            <span className="tracking-wider">_TODO_LIST // UNTIMED TASK BACKLOG</span>
+            <span className="w-2 h-2 rt-sec-dot inline-block" />
+            <span>[_TODO_LIST // UNTIMED TASK BACKLOG]</span>
           </div>
-          <span className="text-[10px] uppercase opacity-75">
-            NO TIMERS • NO TIME AUDIT LOGGING
+          <span className="text-[10px] uppercase rt-sec-head-sub">
+            NO TIMERS · NO TIME AUDIT LOGGING
           </span>
+        </div>
+        <div className="rt-hud-bar">
+          <div className="rt-hud-bar-fill" style={{ width: `${metrics.pct}%` }} />
         </div>
 
         <div className="p-4 md:p-6 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
+              <h2 className="rt-brand text-xl md:text-2xl font-bold text-[var(--rt-text)] tracking-wide">
                 MASTER TO-DO CHECKLIST
               </h2>
-              <p className="text-xs opacity-60 mt-1 max-w-2xl">
+              <p className="text-xs rt-prose mt-1 max-w-2xl">
                 Persistent untimed checklist across days. Pin priorities, attach optional notes,
                 and track undone vs. done tasks completely separate from your routine metrics.
               </p>
@@ -387,7 +386,7 @@ export function TodoListView() {
                 <button
                   type="button"
                   onClick={() => setConfirmClearDone(true)}
-                  className="border border-white/60 text-white hover:bg-white hover:text-black px-3 py-1.5 text-xs font-bold uppercase cursor-pointer transition-none"
+                  className="rt-btn-accent px-3 py-1.5 text-xs font-bold uppercase cursor-pointer"
                 >
                   [CLEAR DONE ({metrics.done})]
                 </button>
@@ -395,43 +394,43 @@ export function TodoListView() {
             )}
           </div>
 
-          {/* Progress Counter & ASCII Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
-            <div className="border border-white/30 p-3 bg-white/5 space-y-1">
-              <span className="text-[10px] opacity-60 uppercase font-bold block">
-                UNDONE TASKS:
-              </span>
-              <div className="text-xl md:text-2xl font-black text-white">
+          {/* Connected Spec-Row Metric Strip */}
+          <div className="rt-spec-row grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--rt-border)]">
+            <div className="rt-spec-cell space-y-1">
+              <span className="text-[10px] rt-muted uppercase font-bold block">UNDONE TASKS</span>
+              <div
+                className={`text-xl md:text-2xl font-black ${
+                  metrics.undone > 0 ? 'rt-text-warn' : 'text-[var(--rt-text)]'
+                }`}
+              >
                 {metrics.undone}
               </div>
-              <span className="text-[10px] opacity-60 block">
+              <span className="text-[10px] rt-muted block">
                 {metrics.pinned > 0 ? `${metrics.pinned} pinned at top` : 'Open backlog items'}
               </span>
             </div>
 
-            <div className="border border-white/30 p-3 bg-white/5 space-y-1">
-              <span className="text-[10px] opacity-60 uppercase font-bold block">
-                DONE TASKS:
-              </span>
-              <div className="text-xl md:text-2xl font-black text-white">
+            <div className="rt-spec-cell space-y-1">
+              <span className="text-[10px] rt-muted uppercase font-bold block">DONE TASKS</span>
+              <div className="text-xl md:text-2xl font-black rt-text-active">
                 {metrics.done}
               </div>
-              <span className="text-[10px] opacity-60 block">Checked off items</span>
+              <span className="text-[10px] rt-muted block">Checked off items</span>
             </div>
 
-            <div className="border border-white/30 p-3 bg-white/5 space-y-1 col-span-2">
+            <div className="rt-spec-cell space-y-1 col-span-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] opacity-60 uppercase font-bold">
-                  CHECKLIST COMPLETION:
+                <span className="text-[10px] rt-muted uppercase font-bold">
+                  CHECKLIST COMPLETION
                 </span>
-                <span className="text-xs font-black">
+                <span className="text-xs font-black text-[var(--rt-text)]">
                   {metrics.done} / {metrics.total} ({metrics.pct}%)
                 </span>
               </div>
-              <div className="text-xs md:text-sm font-mono pt-1">
+              <div className="text-xs md:text-sm font-mono pt-1 rt-text-active">
                 {generateAsciiProgressBar(metrics.done, Math.max(1, metrics.total), 24, 'blocks')}
               </div>
-              <span className="text-[10px] opacity-50 block">
+              <span className="text-[10px] rt-muted block">
                 Independent from routine &amp; hierarchy metrics
               </span>
             </div>
@@ -440,10 +439,10 @@ export function TodoListView() {
       </div>
 
       {/* Quick Add Bar */}
-      <div className="border border-white bg-black p-4 space-y-3">
-        <div className="text-[10px] uppercase font-bold opacity-70 tracking-wider flex items-center justify-between">
-          <span>+ QUICK ADD TO-DO</span>
-          <span>PRESS ENTER TO SAVE</span>
+      <div className="rt-pane p-4 space-y-3">
+        <div className="rt-sec-divider">
+          <span>[+ QUICK ADD TO-DO]</span>
+          <span className="order-2 rt-muted text-[10px]">ENTER TO SAVE</span>
         </div>
 
         <form onSubmit={handleAddTodo} className="space-y-2.5">
@@ -454,42 +453,38 @@ export function TodoListView() {
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="What needs to be done? (e.g. Renew library card, Order desk lamp...)"
-              className="flex-1 bg-black border border-white/60 focus:border-white px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none font-bold"
+              className="flex-1 rt-input px-3 py-2 text-xs font-bold"
             />
 
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowAddNotes((prev) => !prev)}
-                className={`border px-3 py-2 text-xs font-bold uppercase cursor-pointer transition-none ${
-                  showAddNotes
-                    ? 'border-white bg-white text-black'
-                    : 'border-white/40 text-white/75 hover:border-white hover:text-white'
+                className={`px-3 py-2 text-xs font-bold uppercase cursor-pointer ${
+                  showAddNotes ? 'rt-btn-accent' : 'rt-btn-subtle'
                 }`}
                 title="Attach optional notes to this to-do"
               >
-                {showAddNotes ? '[- NOTE]' : '[+ NOTE]'}
+                {showAddNotes ? '- NOTE' : '+ NOTE'}
               </button>
 
               <button
                 type="button"
                 onClick={() => setNewPinned((prev) => !prev)}
-                className={`border px-3 py-2 text-xs font-bold uppercase cursor-pointer transition-none ${
-                  newPinned
-                    ? 'border-white bg-white text-black'
-                    : 'border-white/40 text-white/75 hover:border-white hover:text-white'
+                className={`px-3 py-2 text-xs font-bold uppercase cursor-pointer ${
+                  newPinned ? 'rt-btn-accent' : 'rt-btn-subtle'
                 }`}
                 title="Pin this to-do to the top of the Undone list"
               >
-                {newPinned ? '[★ PINNED]' : '[PIN]'}
+                {newPinned ? '★ PINNED' : 'PIN'}
               </button>
 
               <button
                 type="submit"
                 disabled={!newTitle.trim()}
-                className="border-2 border-white bg-white text-black px-4 py-2 text-xs font-black uppercase hover:bg-white/90 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-none"
+                className="rt-btn-primary px-4 py-2 text-xs font-black uppercase disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
-                [+ ADD]
+                + ADD
               </button>
             </div>
           </div>
@@ -500,47 +495,41 @@ export function TodoListView() {
               value={newNotes}
               onChange={(e) => setNewNotes(e.target.value)}
               placeholder="Optional sub-text, links, or quick details..."
-              className="w-full bg-black border border-white/40 focus:border-white px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none"
+              className="w-full rt-input px-3 py-2 text-xs rt-prose"
             />
           )}
         </form>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="border border-white/40 bg-black p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
+      <div className="rt-pane p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFilterMode('all')}
-            className={`px-3 py-1 font-bold uppercase border cursor-pointer transition-none ${
-              filterMode === 'all'
-                ? 'border-white bg-white text-black'
-                : 'border-white/30 text-white/70 hover:border-white hover:text-white'
+            className={`px-3 py-1 font-bold uppercase cursor-pointer ${
+              filterMode === 'all' ? 'rt-nav-tab-active' : 'rt-nav-tab'
             }`}
           >
-            [ALL ({metrics.total})]
+            ALL ({metrics.total})
           </button>
           <button
             type="button"
             onClick={() => setFilterMode('undone')}
-            className={`px-3 py-1 font-bold uppercase border cursor-pointer transition-none ${
-              filterMode === 'undone'
-                ? 'border-white bg-white text-black'
-                : 'border-white/30 text-white/70 hover:border-white hover:text-white'
+            className={`px-3 py-1 font-bold uppercase cursor-pointer ${
+              filterMode === 'undone' ? 'rt-nav-tab-active' : 'rt-nav-tab'
             }`}
           >
-            [UNDONE ({metrics.undone})]
+            UNDONE ({metrics.undone})
           </button>
           <button
             type="button"
             onClick={() => setFilterMode('done')}
-            className={`px-3 py-1 font-bold uppercase border cursor-pointer transition-none ${
-              filterMode === 'done'
-                ? 'border-white bg-white text-black'
-                : 'border-white/30 text-white/70 hover:border-white hover:text-white'
+            className={`px-3 py-1 font-bold uppercase cursor-pointer ${
+              filterMode === 'done' ? 'rt-nav-tab-active' : 'rt-nav-tab'
             }`}
           >
-            [DONE ({metrics.done})]
+            DONE ({metrics.done})
           </button>
         </div>
 
@@ -550,15 +539,15 @@ export function TodoListView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search to-dos & notes..."
-            className="bg-black border border-white/40 px-2.5 py-1 text-xs text-white placeholder:text-white/40 focus:border-white focus:outline-none flex-1 sm:w-56"
+            className="rt-input px-2.5 py-1 text-xs flex-1 sm:w-56"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="border border-white/40 px-2 py-1 text-[10px] font-bold uppercase hover:bg-white hover:text-black cursor-pointer"
+              className="rt-btn-subtle px-2 py-1 text-[10px] font-bold uppercase cursor-pointer"
             >
-              [CLEAR]
+              CLEAR
             </button>
           )}
         </div>
@@ -566,29 +555,32 @@ export function TodoListView() {
 
       {/* Empty State when 0 total tasks exist */}
       {todos.length === 0 ? (
-        <div className="border border-white/30 p-12 text-center bg-black space-y-3">
-          <div className="w-3 h-3 bg-white inline-block animate-pulse" />
-          <h3 className="text-base font-bold uppercase tracking-wider">TO-DO LIST IS EMPTY</h3>
-          <p className="text-xs opacity-60 max-w-md mx-auto">
-            Add simple untimed tasks above. Checkboxes track what is undone vs. done without affecting your daily routine timers.
+        <div className="rt-pane p-12 text-center space-y-3">
+          <div className="w-2.5 h-2.5 rt-sec-dot inline-block" />
+          <h3 className="rt-brand text-base font-bold uppercase tracking-wider text-[var(--rt-text)]">
+            TO-DO LIST IS EMPTY
+          </h3>
+          <p className="text-xs rt-prose max-w-md mx-auto">
+            Add simple untimed tasks above. Checkboxes track what is undone vs. done without
+            affecting your daily routine timers.
           </p>
         </div>
       ) : (
         <div className="space-y-6">
           {/* SECTION 1: UNDONE TO-DOS */}
           {showUndoneSection && (
-            <section className="border border-white bg-black">
-              <div className="bg-white text-black px-4 py-1.5 text-xs font-bold flex items-center justify-between">
+            <section className="rt-pane">
+              <div className="rt-sec-head px-4 py-1.5 text-xs font-bold flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 bg-black inline-block" />
-                  <span>_UNDONE // ACTIVE TO-DOS</span>
+                  <span className="w-2 h-2 rt-sec-dot inline-block" />
+                  <span>[_UNDONE // ACTIVE TO-DOS]</span>
                 </div>
-                <span className="font-mono">[{undoneList.length} REMAINING]</span>
+                <span className="font-mono rt-sec-head-sub">[{undoneList.length} REMAINING]</span>
               </div>
 
               <div className="p-4 space-y-2.5">
                 {undoneList.length === 0 ? (
-                  <div className="border border-white/20 p-6 text-center text-xs opacity-60 uppercase">
+                  <div className="rt-recess p-6 text-center text-xs rt-muted uppercase">
                     {searchQuery
                       ? `NO UNDONE TO-DOS MATCHING "${searchQuery.toUpperCase()}".`
                       : 'ALL TO-DOS COMPLETED! NOTHING LEFT IN UNDONE.'}
@@ -602,11 +594,11 @@ export function TodoListView() {
 
           {/* SECTION 2: DONE TO-DOS */}
           {showDoneSection && (
-            <section className="border border-white/40 bg-black">
-              <div className="bg-white/10 border-b border-white/30 text-white px-4 py-1.5 text-xs font-bold flex items-center justify-between">
+            <section className="rt-pane">
+              <div className="rt-sec-head-active px-4 py-1.5 text-xs font-bold flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 bg-white inline-block" />
-                  <span>_DONE // COMPLETED TO-DOS</span>
+                  <span className="w-2 h-2 bg-current inline-block" />
+                  <span>[_DONE // COMPLETED TO-DOS]</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-mono opacity-80">[{doneList.length} COMPLETED]</span>
@@ -614,9 +606,9 @@ export function TodoListView() {
                     <button
                       type="button"
                       onClick={() => setConfirmClearDone(true)}
-                      className="border border-white/40 px-2 py-0.5 text-[10px] hover:bg-white hover:text-black uppercase cursor-pointer"
+                      className="rt-btn-subtle px-2 py-0.5 text-[10px] uppercase cursor-pointer"
                     >
-                      [CLEAR ALL DONE]
+                      CLEAR ALL DONE
                     </button>
                   )}
                 </div>
@@ -624,7 +616,7 @@ export function TodoListView() {
 
               <div className="p-4 space-y-2.5">
                 {doneList.length === 0 ? (
-                  <div className="border border-white/20 p-6 text-center text-xs opacity-60 uppercase">
+                  <div className="rt-recess p-6 text-center text-xs rt-muted uppercase">
                     {searchQuery
                       ? `NO DONE TO-DOS MATCHING "${searchQuery.toUpperCase()}".`
                       : 'NO COMPLETED TO-DOS YET. CHECK AN ITEM ABOVE TO MOVE IT HERE.'}
@@ -641,48 +633,48 @@ export function TodoListView() {
       {/* POPUP CONFIRMATION MODAL: DELETE SINGLE TODO */}
       {deletingTodo && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono text-white"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono"
           onClick={() => setDeletingTodo(null)}
         >
           <div
-            className="w-full max-w-md border-2 border-white bg-black shadow-2xl p-6 space-y-4"
+            className="w-full max-w-md rt-modal p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/30 pb-2">
-              <div className="flex items-center gap-2 font-bold text-sm uppercase">
-                <span className="w-2.5 h-2.5 bg-red-500 inline-block animate-pulse" />
-                <span>_CONFIRM_TODO_DELETION</span>
+            <div className="flex items-center justify-between rt-dashed-b pb-2">
+              <div className="flex items-center gap-2 font-bold text-sm uppercase rt-text-accent">
+                <span className="w-2 h-2 rt-sec-dot inline-block" />
+                <span>[_CONFIRM_TODO_DELETION]</span>
               </div>
               <button
                 type="button"
                 onClick={() => setDeletingTodo(null)}
-                className="text-white/60 hover:text-white font-bold text-xs cursor-pointer"
+                className="rt-btn-subtle font-bold text-xs px-2 py-0.5 cursor-pointer"
               >
                 [X CLOSE]
               </button>
             </div>
 
             <div className="space-y-3 py-1">
-              <p className="text-xs text-white">
+              <p className="text-xs rt-prose">
                 Are you sure you want to permanently remove this to-do item?
               </p>
-              <div className="p-3 border border-white/40 bg-white/5 font-bold text-sm text-white break-words">
+              <div className="p-3 rt-recess rt-title text-sm break-words">
                 {deletingTodo.title}
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/20">
+            <div className="flex items-center justify-end gap-2 pt-3 rt-dashed-t">
               <button
                 type="button"
                 onClick={() => setDeletingTodo(null)}
-                className="border border-white/40 px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black cursor-pointer uppercase transition-none"
+                className="rt-btn-subtle px-3 py-1.5 text-xs cursor-pointer uppercase font-bold"
               >
                 CANCEL
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="border border-red-500 bg-red-600 text-white hover:bg-red-500 px-4 py-1.5 text-xs font-bold uppercase cursor-pointer transition-none shadow-md"
+                className="rt-btn-primary px-4 py-1.5 text-xs font-bold uppercase cursor-pointer"
               >
                 CONFIRM DELETE
               </button>
@@ -694,49 +686,49 @@ export function TodoListView() {
       {/* POPUP CONFIRMATION MODAL: CLEAR ALL DONE */}
       {confirmClearDone && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono text-white"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono"
           onClick={() => setConfirmClearDone(false)}
         >
           <div
-            className="w-full max-w-md border-2 border-white bg-black shadow-2xl p-6 space-y-4"
+            className="w-full max-w-md rt-modal p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/30 pb-2">
-              <div className="flex items-center gap-2 font-bold text-sm uppercase">
-                <span className="w-2.5 h-2.5 bg-red-500 inline-block animate-pulse" />
-                <span>_CLEAR_COMPLETED_TODOS</span>
+            <div className="flex items-center justify-between rt-dashed-b pb-2">
+              <div className="flex items-center gap-2 font-bold text-sm uppercase rt-text-accent">
+                <span className="w-2 h-2 rt-sec-dot inline-block" />
+                <span>[_CLEAR_COMPLETED_TODOS]</span>
               </div>
               <button
                 type="button"
                 onClick={() => setConfirmClearDone(false)}
-                className="text-white/60 hover:text-white font-bold text-xs cursor-pointer"
+                className="rt-btn-subtle font-bold text-xs px-2 py-0.5 cursor-pointer"
               >
                 [X CLOSE]
               </button>
             </div>
 
             <div className="space-y-2 py-1">
-              <p className="text-xs text-white">
+              <p className="text-xs text-[var(--rt-text)]">
                 Remove all <strong>{metrics.done}</strong> completed to-do item(s) from the DONE
                 list?
               </p>
-              <p className="text-[11px] opacity-60">
+              <p className="text-xs rt-prose">
                 Active undone items will remain untouched.
               </p>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/20">
+            <div className="flex items-center justify-end gap-2 pt-3 rt-dashed-t">
               <button
                 type="button"
                 onClick={() => setConfirmClearDone(false)}
-                className="border border-white/40 px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black cursor-pointer uppercase transition-none"
+                className="rt-btn-subtle px-3 py-1.5 text-xs cursor-pointer uppercase font-bold"
               >
                 CANCEL
               </button>
               <button
                 type="button"
                 onClick={handleConfirmClearDone}
-                className="border border-red-500 bg-red-600 text-white hover:bg-red-500 px-4 py-1.5 text-xs font-bold uppercase cursor-pointer transition-none shadow-md"
+                className="rt-btn-primary px-4 py-1.5 text-xs font-bold uppercase cursor-pointer"
               >
                 CLEAR {metrics.done} DONE
               </button>

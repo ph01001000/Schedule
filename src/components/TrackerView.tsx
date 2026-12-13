@@ -1042,26 +1042,27 @@ export function TrackerView({
   };
 
   return (
-    <div className="space-y-6 font-mono text-white">
+    <div className="space-y-6 font-mono text-[var(--rt-text)]">
       {/* Schedule Cycle Selector Banner */}
-      <div className="border border-white bg-black">
-        <div className="bg-white text-black text-xs px-4 py-1.5 font-bold flex flex-wrap items-center justify-between gap-2">
+      <div className="rt-pane">
+        <div className="rt-sec-head text-xs px-4 py-2 font-bold flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rt-sec-dot inline-block" />
             <span>_SCHEDULE_CYCLE_SELECTOR</span>
-            <span className="text-[10px] tracking-widest uppercase opacity-80">
+            <span className="text-[10px] tracking-widest uppercase rt-sec-head-sub">
               // REUSABLE ROUTINE TEMPLATE
             </span>
           </div>
 
           {/* Active Routine Cycle indicator */}
           <div className="flex items-center gap-2 text-[11px] font-mono">
-            <span className="bg-black/10 px-2.5 py-0.5 font-bold border border-black/20 text-black">
+            <span className="rt-tag px-2.5 py-0.5 font-bold">
               CYCLE: {weekStartStr} → {weekEndStr}
             </span>
             {selectedDay !== todayKey && (
               <button
                 onClick={() => setSelectedDay(todayKey)}
-                className="bg-black text-white px-2 py-0.5 font-bold uppercase hover:bg-black/80 underline cursor-pointer"
+                className="rt-btn-primary px-2 py-0.5 font-bold uppercase cursor-pointer"
                 title="Jump back to today's active day routine"
               >
                 [TODAY ({todayKey.toUpperCase()})]
@@ -1079,20 +1080,20 @@ export function TrackerView({
                 <button
                   key={d.key}
                   onClick={() => setSelectedDay(d.key)}
-                  className={`px-3 py-1 text-xs border transition-none cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1 text-xs cursor-pointer flex items-center gap-1.5 ${
                     isActive
-                      ? 'border-white bg-white text-black font-bold'
-                      : 'border-white/40 bg-black text-white/80 hover:border-white hover:text-white'
+                      ? 'rt-nav-tab-active font-bold'
+                      : 'rt-nav-tab'
                   }`}
                 >
                   <span>{d.label}</span>
-                  <span className={`text-[10px] ${isActive ? 'text-black/70' : 'text-white/60'}`}>
+                  <span className="text-[10px] opacity-75">
                     [{d.code}]
                   </span>
                   {isTodayButton && (
                     <span
-                      className={`text-[9px] px-1 py-0 border font-bold ${
-                        isActive ? 'border-black text-black' : 'border-white text-white'
+                      className={`text-[9px] px-1 py-0 font-bold ${
+                        isActive ? 'rt-badge-active' : 'rt-btn-active'
                       }`}
                     >
                       TODAY
@@ -1108,7 +1109,7 @@ export function TrackerView({
               onClick={() => {
                 setSelectedDay(todayKey);
               }}
-              className="border border-white/60 bg-black px-2.5 py-1 text-xs text-white hover:bg-white hover:text-black hover:border-white transition-none cursor-pointer font-bold uppercase"
+              className="rt-btn-subtle px-2.5 py-1 text-xs cursor-pointer font-bold uppercase"
             >
               [JUMP TO TODAY]
             </button>
@@ -1117,10 +1118,8 @@ export function TrackerView({
             <div className="relative" ref={cycleActionsRef}>
               <button
                 onClick={() => setIsCycleActionsOpen((prev) => !prev)}
-                className={`border px-2.5 py-1 text-xs transition-none cursor-pointer font-bold uppercase flex items-center gap-1.5 ${
-                  isCycleActionsOpen
-                    ? 'border-white bg-white text-black'
-                    : 'border-white/70 bg-black text-white hover:bg-white hover:text-black hover:border-white'
+                className={`px-2.5 py-1 text-xs cursor-pointer font-bold uppercase flex items-center gap-1.5 ${
+                  isCycleActionsOpen ? 'rt-btn-accent' : 'rt-btn-subtle'
                 }`}
                 title="Cycle-wide routine actions and management"
               >
@@ -1128,8 +1127,8 @@ export function TrackerView({
               </button>
 
               {isCycleActionsOpen && (
-                <div className="absolute right-0 mt-1 w-64 border-2 border-white bg-black shadow-2xl z-40 p-1.5 space-y-1 text-xs font-mono">
-                  <div className="px-2 py-1 text-[10px] text-white/50 border-b border-white/20 uppercase tracking-wider font-bold">
+                <div className="absolute right-0 mt-1 w-64 rt-modal z-40 p-1.5 space-y-1 text-xs font-mono">
+                  <div className="px-2 py-1 text-[10px] rt-muted border-b border-[var(--rt-border)] uppercase tracking-wider font-bold">
                     _CYCLE_MANAGEMENT
                   </div>
 
@@ -1138,20 +1137,20 @@ export function TrackerView({
                       setIsCycleActionsOpen(false);
                       setIsManagerOpen(true);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer flex items-center justify-between font-bold"
+                    className="w-full text-left px-2.5 py-1.5 text-xs rt-btn-subtle cursor-pointer flex items-center justify-between font-bold"
                   >
                     <span>↻ RECURRING ROUTINES</span>
                     <span className="text-[10px] opacity-60">MANAGER</span>
                   </button>
 
-                  <div className="border-t border-white/20 my-1" />
+                  <div className="border-t border-[var(--rt-border)] my-1" />
 
                   <button
                     onClick={() => {
                       setIsCycleActionsOpen(false);
                       setIsConfirmRemoveAllOpen(true);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-600 hover:text-white transition-none cursor-pointer flex items-center justify-between font-bold"
+                    className="w-full text-left px-2.5 py-1.5 text-xs rt-btn-accent cursor-pointer flex items-center justify-between font-bold"
                     title="Remove all tasks across all 7 days with audit safeguards"
                   >
                     <span>✕ REMOVE ALL TASKS</span>
@@ -1163,7 +1162,9 @@ export function TrackerView({
 
             <button
               onClick={() => setIsAddingTask(!isAddingTask)}
-              className="border border-white bg-white text-black px-3 py-1 text-xs font-bold transition-none cursor-pointer uppercase"
+              className={`px-3 py-1 text-xs font-bold cursor-pointer uppercase ${
+                isAddingTask ? 'rt-btn-subtle' : 'rt-btn-primary'
+              }`}
             >
               {isAddingTask ? '[CLOSE FORM]' : '[+ ADD TASK]'}
             </button>
@@ -1171,36 +1172,38 @@ export function TrackerView({
         </div>
 
         {/* Selected Day Info Sub-strip */}
-        <div className="border-t border-white/20 px-4 py-2 bg-black flex flex-wrap items-center justify-between text-xs gap-2">
+        <div className="border-t border-[var(--rt-border)] px-4 py-2 rt-recess flex flex-wrap items-center justify-between text-xs gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-white uppercase">{currentSchedule.dayName}</span>
-            <span className="bg-white text-black text-[10px] font-mono font-bold px-1.5 py-0.5">
+            <span className="font-bold text-[var(--rt-text)] uppercase">{currentSchedule.dayName}</span>
+            <span className="rt-btn-accent text-[10px] font-mono font-bold px-1.5 py-0.5">
               {selectedDateStr}
             </span>
             <span className="opacity-40">|</span>
-            <span className="text-white/80">{currentSchedule.categoryLabel}</span>
+            <span className="text-[var(--rt-text)]/85">{currentSchedule.categoryLabel}</span>
             <span className="opacity-40">|</span>
-            <span className="opacity-70">{currentSchedule.focusSummary}</span>
+            <span className="rt-prose text-xs">{currentSchedule.focusSummary}</span>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] opacity-70">
+          <div className="flex items-center gap-3 text-[11px] rt-muted">
             <span>{scheduledTasks.length} SCHEDULED</span>
             <span>•</span>
-            <span>{descheduledTasks.length} PARKED</span>
+            <span className={descheduledTasks.length > 0 ? 'rt-text-warn font-bold' : ''}>
+              {descheduledTasks.length} PARKED
+            </span>
           </div>
         </div>
       </div>
 
       {/* Action Notification Toast Banner */}
       {toastMessage && (
-        <div className="border-2 border-white bg-white text-black p-3 text-xs font-bold flex items-center justify-between shadow-lg">
+        <div className="rt-toast p-3 text-xs font-bold flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="inline-block w-2.5 h-2.5 bg-black animate-pulse" />
+            <span className="inline-block w-2.5 h-2.5 rt-sec-dot animate-pulse" />
             <span className="font-mono tracking-tight">{toastMessage}</span>
           </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-[10px] font-black uppercase px-2 py-0.5 border border-black hover:bg-black hover:text-white cursor-pointer"
+            className="text-[10px] font-bold uppercase px-2 py-0.5 rt-btn-subtle cursor-pointer"
           >
             [DISMISS]
           </button>
@@ -1209,20 +1212,20 @@ export function TrackerView({
 
       {/* Sliding Task Specification Panel */}
       {isAddingTask && (
-        <div className="border-2 border-white bg-black p-4 md:p-6 space-y-4 shadow-2xl transition-all duration-300 ease-in-out border-l-4 border-l-white">
-          <div className="border-b border-white pb-2 flex items-center justify-between">
+        <div className="rt-pane border-l-3 border-l-[var(--rt-accent)]">
+          <div className="rt-sec-head px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-white inline-block animate-pulse" />
-              <span className="text-sm font-bold uppercase tracking-tight text-white">
+              <span className="w-2 h-2 rt-sec-dot inline-block animate-pulse" />
+              <span className="text-xs font-bold uppercase tracking-wider">
                 _NEW_TASK_SPECIFICATION // ADD TO SCHEDULE
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-[10px] opacity-60">TARGET DAY: {currentSchedule.dayName.toUpperCase()}</span>
+              <span className="text-[10px] rt-sec-head-sub">TARGET DAY: {currentSchedule.dayName.toUpperCase()}</span>
               <button
                 type="button"
                 onClick={() => setIsAddingTask(false)}
-                className="border border-white bg-black hover:bg-white hover:text-black px-2.5 py-0.5 text-xs font-bold uppercase transition-none cursor-pointer"
+                className="rt-btn-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase cursor-pointer"
                 title="Close Task Specification Panel (Hotkey: Esc)"
               >
                 [X CLOSE (ESC)]
@@ -1230,10 +1233,10 @@ export function TrackerView({
             </div>
           </div>
 
-          <form onSubmit={handleAddTaskSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleAddTaskSubmit} className="p-4 md:p-6 space-y-4 text-xs">
             {/* Task Type / Behavior Selection */}
-            <div className="space-y-1.5 border border-white/30 p-2.5 bg-white/5">
-              <span className="text-[10px] opacity-70 uppercase font-bold block">
+            <div className="space-y-1.5 rt-recess p-2.5">
+              <span className="text-[10px] rt-muted uppercase font-bold block">
                 TASK TYPE &amp; TRACKING MODE:
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -1246,10 +1249,10 @@ export function TrackerView({
                       setNewDuration(60);
                     }
                   }}
-                  className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
+                  className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
                     newTaskType === 'timed_routine'
-                      ? 'bg-white text-black border-white'
-                      : 'border-white/30 text-white/70 hover:border-white'
+                      ? 'rt-nav-tab-active'
+                      : 'rt-nav-tab'
                   }`}
                 >
                   [ROUTINE (TIMED)]
@@ -1261,10 +1264,10 @@ export function TrackerView({
                     setNewTimeSlot(parseSingleNoticeTime(newTimeSlot).formatted);
                     setNewDuration(0);
                   }}
-                  className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
+                  className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
                     newTaskType === 'timed_note'
-                      ? 'bg-white text-black border-white'
-                      : 'border-white/30 text-white/70 hover:border-white'
+                      ? 'rt-nav-tab-active'
+                      : 'rt-nav-tab'
                   }`}
                 >
                   [TIMED NOTICE]
@@ -1276,10 +1279,10 @@ export function TrackerView({
                     setNewTimeSlot('ANYTIME');
                     setNewDuration(0);
                   }}
-                  className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
+                  className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
                     newTaskType === 'untimed_checklist'
-                      ? 'bg-white text-black border-white'
-                      : 'border-white/30 text-white/70 hover:border-white'
+                      ? 'rt-nav-tab-active'
+                      : 'rt-nav-tab'
                   }`}
                 >
                   [CHECKLIST ITEM]
@@ -1291,16 +1294,16 @@ export function TrackerView({
                     setNewTimeSlot('ANYTIME');
                     setNewDuration(0);
                   }}
-                  className={`px-2 py-1.5 text-[10px] font-bold border text-center transition-none cursor-pointer uppercase ${
+                  className={`px-2 py-1.5 text-[10px] font-bold text-center cursor-pointer uppercase ${
                     newTaskType === 'untimed_note'
-                      ? 'bg-white text-black border-white'
-                      : 'border-white/30 text-white/70 hover:border-white'
+                      ? 'rt-nav-tab-active'
+                      : 'rt-nav-tab'
                   }`}
                 >
                   [DAILY NOTE]
                 </button>
               </div>
-              <p className="text-[9px] opacity-60">
+              <p className="text-[10px] rt-prose">
                 {newTaskType === 'timed_routine' && 'Timed schedule routine with full stopwatch, Pomodoro, and progress tracking.'}
                 {newTaskType === 'timed_note' && 'Milestone notice at a specific time in the schedule. No timers, no checkboxes.'}
                 {newTaskType === 'untimed_checklist' && 'All-day to-do in the daily scratchpad. Checkable [ ] / [X], does not affect routine progress.'}
@@ -1310,7 +1313,7 @@ export function TrackerView({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[11px] opacity-70 uppercase font-bold block">
+                <label className="text-[11px] rt-muted uppercase font-bold block">
                   TASK TITLE *
                 </label>
                 <input
@@ -1320,7 +1323,7 @@ export function TrackerView({
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g., Deep Learning Architecture Review"
                   required
-                  className="w-full bg-black border border-white/50 px-3 py-1.5 text-xs text-white focus:border-white focus:outline-none"
+                  className="w-full rt-input px-3 py-1.5 text-xs"
                 />
               </div>
 
@@ -1340,7 +1343,7 @@ export function TrackerView({
                     setNewDuration(0);
                   }}
                 />
-                <span className="text-[10px] opacity-60 font-mono block">
+                <span className="text-[10px] rt-muted font-mono block">
                   [APPEARS AS A HORIZONTAL MILESTONE LINE AT THIS EXACT TIME]
                 </span>
               </div>
@@ -1356,16 +1359,16 @@ export function TrackerView({
                 />
               </div>
             ) : (
-              <div className="border border-white/20 p-2.5 bg-white/5 flex items-center justify-between text-xs">
-                <span className="opacity-70 uppercase font-bold text-[10px]">TIME ASSIGNMENT:</span>
-                <span className="font-mono text-white/80 font-bold">[ANYTIME // ALL-DAY SCRATCHPAD]</span>
+              <div className="rt-recess p-2.5 flex items-center justify-between text-xs">
+                <span className="rt-muted uppercase font-bold text-[10px]">TIME ASSIGNMENT:</span>
+                <span className="font-mono text-[var(--rt-text)] font-bold">[ANYTIME // ALL-DAY SCRATCHPAD]</span>
               </div>
             )}
 
             {/* Recurrence Type */}
-            <div className="border border-white/20 p-3 bg-white/5 space-y-2">
+            <div className="rt-recess p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] opacity-70 uppercase font-bold">
+                <span className="text-[11px] rt-muted uppercase font-bold">
                   RECURRENCE TYPE:
                 </span>
                 <div className="flex items-center gap-3">
@@ -1374,7 +1377,7 @@ export function TrackerView({
                       type="radio"
                       checked={newIsRepetitive}
                       onChange={() => setNewIsRepetitive(true)}
-                      className="accent-white"
+                      className="accent-[var(--rt-accent)]"
                     />
                     <span>REPETITIVE</span>
                   </label>
@@ -1383,7 +1386,7 @@ export function TrackerView({
                       type="radio"
                       checked={!newIsRepetitive}
                       onChange={() => setNewIsRepetitive(false)}
-                      className="accent-white"
+                      className="accent-[var(--rt-accent)]"
                     />
                     <span>ONE-TIME</span>
                   </label>
@@ -1393,30 +1396,30 @@ export function TrackerView({
 
             {/* If repetitive, choose which days */}
             {newIsRepetitive && (
-              <div className="space-y-1.5 border border-white/20 p-3 bg-white/5">
+              <div className="space-y-1.5 rt-recess p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] opacity-70 uppercase font-bold">
+                  <span className="text-[11px] rt-muted uppercase font-bold">
                     REPEAT ON DAYS:
                   </span>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setNewRepeatDays(['mon', 'wed', 'fri'])}
-                      className="border border-white/40 px-1.5 py-0.5 text-[10px] hover:bg-white hover:text-black"
+                      className="rt-btn-subtle px-1.5 py-0.5 text-[10px] cursor-pointer"
                     >
                       A-DAYS (M/W/F)
                     </button>
                     <button
                       type="button"
                       onClick={() => setNewRepeatDays(['tue', 'thu'])}
-                      className="border border-white/40 px-1.5 py-0.5 text-[10px] hover:bg-white hover:text-black"
+                      className="rt-btn-subtle px-1.5 py-0.5 text-[10px] cursor-pointer"
                     >
                       B-DAYS (T/TH)
                     </button>
                     <button
                       type="button"
                       onClick={() => setNewRepeatDays(['sat', 'sun'])}
-                      className="border border-white/40 px-1.5 py-0.5 text-[10px] hover:bg-white hover:text-black"
+                      className="rt-btn-subtle px-1.5 py-0.5 text-[10px] cursor-pointer"
                     >
                       WEEKENDS
                     </button>
@@ -1429,8 +1432,8 @@ export function TrackerView({
                     return (
                       <label
                         key={d}
-                        className={`px-2 py-1 border text-xs cursor-pointer font-bold uppercase ${
-                          isChecked ? 'bg-white text-black border-white' : 'border-white/30 text-white/70'
+                        className={`px-2 py-1 text-xs cursor-pointer font-bold uppercase ${
+                          isChecked ? 'rt-nav-tab-active' : 'rt-nav-tab'
                         }`}
                       >
                         <input
@@ -1454,7 +1457,7 @@ export function TrackerView({
             )}
 
             <div className="space-y-1">
-              <label className="text-[11px] opacity-70 uppercase font-bold block">
+              <label className="text-[11px] rt-muted uppercase font-bold block">
                 DETAILS &amp; NOTES
               </label>
               <textarea
@@ -1462,17 +1465,17 @@ export function TrackerView({
                 onChange={(e) => setNewDetails(e.target.value)}
                 placeholder="Specific instructions, neuroplastic focus, or resources..."
                 rows={2}
-                className="w-full bg-black border border-white/50 px-3 py-1.5 text-xs text-white focus:border-white focus:outline-none"
+                className="w-full rt-input px-3 py-1.5 text-xs"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-white/20">
+            <div className="flex items-center justify-between pt-2 border-t border-[var(--rt-border)]">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newIsScheduled}
                   onChange={(e) => setNewIsScheduled(e.target.checked)}
-                  className="accent-white"
+                  className="accent-[var(--rt-accent)]"
                 />
                 <span className="font-bold">SCHEDULE IMMEDIATELY FOR TODAY</span>
               </label>
@@ -1481,13 +1484,13 @@ export function TrackerView({
                 <button
                   type="button"
                   onClick={() => setIsAddingTask(false)}
-                  className="border border-white/40 px-3 py-1 text-xs text-white hover:bg-white hover:text-black"
+                  className="rt-btn-subtle px-3 py-1 text-xs cursor-pointer uppercase font-bold"
                 >
                   CANCEL
                 </button>
                 <button
                   type="submit"
-                  className="border border-white bg-white text-black px-4 py-1 text-xs font-bold hover:bg-white/90"
+                  className="rt-btn-primary px-4 py-1 text-xs font-bold cursor-pointer uppercase"
                 >
                   SAVE &amp; COMMIT TASK
                 </button>
@@ -1502,26 +1505,36 @@ export function TrackerView({
         {/* Left Column: _DAILY_SCRATCHPAD & _TIMELINE_LOG */}
         <div className="flex-1 flex flex-col gap-6">
           {/* _DAILY_SCRATCHPAD // UNTIMED TO-DOS & NOTES */}
-          <section className="border border-white bg-black">
-            <div className="bg-white text-black text-xs px-4 py-1.5 font-bold flex items-center justify-between">
+          <section className="rt-pane">
+            <div className="rt-sec-head text-xs px-4 py-2 font-bold flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-black inline-block" />
+                <span className="w-2 h-2 rt-sec-dot inline-block" />
                 <span className="tracking-wider">_DAILY_SCRATCHPAD // UNTIMED TO-DOS &amp; NOTES</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono font-bold">
+                <span className="text-[10px] font-mono font-bold rt-sec-head-sub">
                   [{untimedCompletedCount}/{untimedTotalCount} COMPLETED]
                 </span>
-                <span className="text-[9px] uppercase opacity-75">
+                <span className="text-[9px] uppercase rt-sec-head-sub">
                   {currentSchedule.dayName.toUpperCase()}
                 </span>
               </div>
             </div>
+            {untimedTotalCount > 0 && (
+              <div className="rt-hud-bar">
+                <div
+                  className="rt-hud-bar-fill"
+                  style={{
+                    width: `${Math.round((untimedCompletedCount / untimedTotalCount) * 100)}%`,
+                  }}
+                />
+              </div>
+            )}
 
             <div className="p-4 space-y-3 font-mono text-xs">
               {/* Fast Inline Entry Input */}
               <form onSubmit={handleQuickAddScratchpad} className="flex flex-col sm:flex-row gap-2">
-                <div className="flex-1 flex items-center border border-white/60 bg-black focus-within:border-white px-3">
+                <div className="flex-1 flex items-center rt-input px-3">
                   <input
                     type="text"
                     value={scratchpadInput}
@@ -1531,7 +1544,7 @@ export function TrackerView({
                         ? 'Quick note / memo (Enter to save)...'
                         : 'Quick untimed to-do item (Enter to save)...'
                     }
-                    className="w-full bg-transparent py-1.5 text-xs text-white focus:outline-none placeholder:text-white/40"
+                    className="w-full bg-transparent py-1.5 text-xs text-[var(--rt-text)] focus:outline-none placeholder:text-[var(--rt-muted)]/70"
                   />
                 </div>
 
@@ -1539,10 +1552,8 @@ export function TrackerView({
                   <button
                     type="button"
                     onClick={() => setScratchpadIsNote(!scratchpadIsNote)}
-                    className={`border px-2.5 py-1.5 text-[10px] font-bold uppercase transition-none cursor-pointer ${
-                      scratchpadIsNote
-                        ? 'border-white bg-white text-black'
-                        : 'border-white/40 text-white/70 hover:border-white hover:text-white'
+                    className={`px-2.5 py-1.5 text-[10px] font-bold uppercase cursor-pointer ${
+                      scratchpadIsNote ? 'rt-btn-accent' : 'rt-btn-subtle'
                     }`}
                     title="Toggle between Checkable To-Do and Pure Reference Note"
                   >
@@ -1550,7 +1561,7 @@ export function TrackerView({
                   </button>
                   <button
                     type="submit"
-                    className="border border-white bg-white text-black px-3 py-1.5 text-[10px] font-bold hover:bg-white/90 uppercase transition-none cursor-pointer"
+                    className="rt-btn-primary px-3 py-1.5 text-[10px] font-bold uppercase cursor-pointer"
                   >
                     [+ ADD]
                   </button>
@@ -1559,11 +1570,11 @@ export function TrackerView({
 
               {/* List of Untimed Scratchpad Items */}
               {filteredUntimedTasks.length === 0 ? (
-                <div className="p-3 border border-dashed border-white/20 text-center text-[11px] opacity-60">
+                <div className="p-3 border border-dashed border-[var(--rt-border)] text-center text-[11px] rt-muted">
                   NO ALL-DAY TO-DOS OR NOTES LOGGED FOR TODAY. USE QUICK-ADD ABOVE.
                 </div>
               ) : (
-                <div className="divide-y divide-white/10 border border-white/30 bg-black">
+                <div className="divide-y divide-[var(--rt-border)] rt-recess">
                   {filteredUntimedTasks.map((task) => {
                     const isCompleted = completedTaskIds.includes(task.id);
                     const isPureNote = task.taskType === 'untimed_note' || task.isCheckable === false;
@@ -1571,25 +1582,23 @@ export function TrackerView({
                     return (
                       <div
                         key={task.id}
-                        className={`p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-none ${
+                        className={`group p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${
                           isCompleted && !isPureNote
-                            ? 'bg-white/5 opacity-50'
-                            : 'bg-black hover:bg-white/5'
+                            ? 'rt-rail-active opacity-60 hover:opacity-95'
+                            : 'rt-rail-muted hover:bg-[var(--rt-pane)]'
                         }`}
                       >
                         <div className="flex items-start gap-2.5 flex-1 min-w-0">
                           {isPureNote ? (
-                            <span className="text-[10px] px-1.5 py-0.5 border border-white/40 text-white/70 font-mono font-bold shrink-0">
+                            <span className="text-[10px] px-1.5 py-0.5 rt-tag font-mono font-bold shrink-0">
                               // NOTE
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => toggleTaskCompletion(task.id)}
-                              className={`text-[10px] px-1.5 py-0.5 border font-mono font-bold shrink-0 cursor-pointer transition-none ${
-                                isCompleted
-                                  ? 'bg-white text-black border-white'
-                                  : 'border-white/60 text-white hover:border-white'
+                              className={`text-[10px] px-1.5 py-0.5 font-mono font-bold shrink-0 cursor-pointer ${
+                                isCompleted ? 'rt-badge-active' : 'rt-btn-subtle'
                               }`}
                               title="Click to toggle to-do completion"
                             >
@@ -1600,16 +1609,16 @@ export function TrackerView({
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`text-xs font-bold tracking-tight break-words ${
-                                  isCompleted && !isPureNote ? 'line-through text-white/60' : 'text-white'
+                                className={`rt-title text-[13px] sm:text-sm break-words ${
+                                  isCompleted && !isPureNote ? 'line-through rt-muted' : ''
                                 }`}
                               >
                                 {task.title}
                               </span>
-                              <span className="text-[9px] uppercase border border-white/30 px-1 py-0 opacity-70">
+                              <span className="text-[9px] uppercase rt-tag px-1 py-0">
                                 {getCategoryLabel(task.category)}
                               </span>
-                              <span className="text-[9px] uppercase opacity-50 font-mono">
+                              <span className="text-[9px] uppercase rt-muted font-mono">
                                 [ALL-DAY]
                               </span>
                             </div>
@@ -1617,7 +1626,7 @@ export function TrackerView({
                               task.details !== 'Untimed to-do item.' &&
                               task.details !== 'Daily reference note.' &&
                               task.details !== 'Scratchpad item.' && (
-                                <p className="text-[10px] opacity-65 mt-0.5 leading-relaxed">
+                                <p className="text-[11px] rt-prose mt-0.5 leading-relaxed">
                                   {task.details}
                                 </p>
                               )}
@@ -1625,11 +1634,11 @@ export function TrackerView({
                         </div>
 
                         {/* Quick actions: Toggle Note/Checklist, Edit, Delete */}
-                        <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                        <div className="rt-actions-quiet flex items-center gap-1.5 self-end sm:self-center shrink-0">
                           <button
                             type="button"
                             onClick={() => handleToggleUntimedType(task)}
-                            className="border border-white/30 px-1.5 py-0.5 text-[9px] text-white/70 hover:text-white hover:border-white uppercase cursor-pointer"
+                            className="rt-btn-ghost px-1.5 py-0.5 text-[9px] uppercase cursor-pointer"
                             title={isPureNote ? 'Convert to checkable to-do' : 'Convert to pure note (remove checkbox)'}
                           >
                             {isPureNote ? '[MAKE TO-DO]' : '[MAKE NOTE]'}
@@ -1637,14 +1646,14 @@ export function TrackerView({
                           <button
                             type="button"
                             onClick={(e) => handleOpenEditModal(task, e)}
-                            className="border border-white/40 px-1.5 py-0.5 text-[9px] text-white hover:bg-white hover:text-black uppercase cursor-pointer"
+                            className="rt-btn-ghost px-1.5 py-0.5 text-[9px] uppercase cursor-pointer"
                           >
                             [EDIT]
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleRequestDelete(task, e)}
-                            className="border border-white/30 px-1.5 py-0.5 text-[9px] text-white/70 hover:bg-white hover:text-black uppercase cursor-pointer"
+                            className="rt-btn-ghost hover:!border-[var(--rt-accent)] hover:!text-[var(--rt-accent)] px-1.5 py-0.5 text-[9px] uppercase cursor-pointer"
                           >
                             [DEL]
                           </button>
@@ -1658,26 +1667,45 @@ export function TrackerView({
           </section>
 
           {/* _TIMELINE_LOG */}
-          <section className="flex-1 flex flex-col border border-white bg-black">
-            <div className="bg-white text-black text-sm px-4 py-1 font-bold flex items-center justify-between">
-              <span>_TIMELINE_LOG</span>
-              <span className="text-xs opacity-75 font-mono font-normal">
-                [{completedCount}/{totalTasks} COMPLETED]
+          <section className="flex-1 flex flex-col rt-pane">
+            <div className="rt-sec-head text-sm px-4 py-2 font-bold flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rt-sec-dot inline-block" />
+                <span>_TIMELINE_LOG</span>
+              </div>
+              <span className="text-xs rt-sec-head-sub font-mono font-normal">
+                [{completedCount}/{totalTasks} COMPLETED · {percentage}%]
               </span>
+            </div>
+            <div className="rt-hud-bar">
+              <div className="rt-hud-bar-fill" style={{ width: `${percentage}%` }} />
             </div>
 
           <div className="p-4 md:p-6 space-y-4 flex-1">
             {/* _CURRENT_DIRECTIVE: WHAT TO DO RIGHT NOW */}
-            {currentFocusTask && !completedTaskIds.includes(currentFocusTask.id) ? (
-              <div className="border-2 border-white bg-white text-black p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/20 pb-2">
+            {currentFocusTask && !completedTaskIds.includes(currentFocusTask.id) ? (() => {
+              const isWarnDirective =
+                directiveMode === 'UPCOMING' || directiveMode === 'OVERDUE';
+              return (
+              <div
+                className={`group ${
+                  isWarnDirective
+                    ? 'rt-card-warn rt-rail-warn'
+                    : 'rt-card-active rt-rail-active'
+                }`}
+              >
+                <div
+                  className={`px-4 py-2 flex flex-wrap items-center justify-between gap-2 ${
+                    isWarnDirective ? 'rt-sec-head-warn' : 'rt-sec-head-active'
+                  }`}
+                >
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-block w-2.5 h-2.5 bg-black ${
+                      className={`inline-block w-2.5 h-2.5 bg-current ${
                         isDirectlyInSession ? 'animate-ping' : ''
                       }`}
                     />
-                    <span className="text-xs font-black uppercase tracking-wider">
+                    <span className="text-xs font-bold uppercase tracking-wider">
                       {directiveMode === 'PREVIEW'
                         ? `_SCHEDULED_DIRECTIVE // PREVIEWING ${currentSchedule.dayName.toUpperCase()}`
                         : directiveMode === 'IN_SESSION'
@@ -1687,7 +1715,11 @@ export function TrackerView({
                         : `_CURRENT_DIRECTIVE // DAY ROUTINES CONCLUDED (${currentTimeDisplay})`}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest bg-black text-white px-2 py-0.5">
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 ${
+                      isWarnDirective ? 'rt-badge-warn' : 'rt-badge-active'
+                    }`}
+                  >
                     {directiveMode === 'PREVIEW'
                       ? `PREVIEWING ${currentSchedule.dayName.toUpperCase()}`
                       : activePomodoroTaskId === currentFocusTask.id
@@ -1702,199 +1734,211 @@ export function TrackerView({
                   </span>
                 </div>
 
-                {/* Day Context Switcher Banner if Previewing another day or historical week */}
-                {directiveMode === 'PREVIEW' && (
-                  <div className="bg-black/5 border border-black/20 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-[11px] text-black/70">
-                      Viewing schedule for <strong>{currentSchedule.dayName}</strong> ({selectedDateStr}). Today is <strong>{todayDayName}</strong> ({getTodayDateStr()}).
-                    </span>
-                    <button
-                      onClick={() => {
-                        setSelectedDay(todayKey);
-                      }}
-                      className="text-[10px] font-bold bg-black text-white px-2 py-0.5 uppercase hover:bg-black/80 transition-none cursor-pointer"
-                    >
-                      [SWITCH TO TODAY ({todayKey.toUpperCase()})]
-                    </button>
-                  </div>
-                )}
-
-                {/* Notice if upcoming has earlier overdue tasks */}
-                {directiveMode === 'UPCOMING' && overduePending.length > 0 && (
-                  <div className="bg-black/5 border border-black/20 px-3 py-1 text-[11px] text-black/80 flex items-center justify-between">
-                    <span>
-                      Notice: <strong>{overduePending.length} task(s)</strong> from earlier today remain uncompleted.
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  <div className="space-y-1 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base md:text-lg font-black tracking-tight">
-                        {directiveMode === 'UPCOMING'
-                          ? 'NEXT: '
-                          : directiveMode === 'OVERDUE'
-                          ? 'OVERDUE: '
-                          : directiveMode === 'PREVIEW'
-                          ? 'TARGET: '
-                          : ''}
-                        {currentFocusTask.title}
+                <div className="p-4 space-y-3">
+                  {/* Day Context Switcher Banner if Previewing another day or historical week */}
+                  {directiveMode === 'PREVIEW' && (
+                    <div className="rt-recess px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-[11px] rt-muted">
+                        Viewing schedule for <strong className="text-[var(--rt-text)]">{currentSchedule.dayName}</strong> ({selectedDateStr}). Today is <strong className="text-[var(--rt-text)]">{todayDayName}</strong> ({getTodayDateStr()}).
                       </span>
-                      <span className="text-[10px] uppercase border border-black px-1.5 py-0 font-bold">
-                        {currentFocusTask.category}
-                      </span>
-                      <span className="text-xs font-mono font-bold">
-                        [{currentFocusTask.time}]
-                      </span>
-                      {directiveMode === 'UPCOMING' && (
-                        <span className="bg-black text-white text-[9px] font-bold px-1.5 py-0 tracking-wider">
-                          UPCOMING
-                        </span>
-                      )}
-                      {directiveMode === 'OVERDUE' && (
-                        <span className="bg-black text-white text-[9px] font-bold px-1.5 py-0 tracking-wider">
-                          MISSED / OPEN
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-black/80 font-mono leading-relaxed">
-                      {currentFocusTask.details || 'No additional instructions logged.'}
-                    </p>
-                    {directiveMode === 'OVERDUE' && (
-                      <p className="text-[11px] text-black/60 font-mono italic">
-                        All scheduled routine hours for today have ended. This task was scheduled earlier at {currentFocusTask.time} and remains open.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {activePomodoroTaskId === currentFocusTask.id ? (
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          pomodoroRef.current?.togglePlayPause();
+                        onClick={() => {
+                          setSelectedDay(todayKey);
                         }}
-                        className="px-3 py-1.5 text-xs font-bold border-2 border-black bg-black text-white animate-pulse transition-none cursor-pointer uppercase"
-                        title="Pomodoro focus session active on this task (Hotkey: P to pause)"
+                        className="text-[10px] font-bold rt-btn-primary px-2 py-0.5 uppercase cursor-pointer"
                       >
-                        [POMODORO RUNNING (P)]
+                        [SWITCH TO TODAY ({todayKey.toUpperCase()})]
                       </button>
-                    ) : (
+                    </div>
+                  )}
+
+                  {/* Notice if upcoming has earlier overdue tasks */}
+                  {directiveMode === 'UPCOMING' && overduePending.length > 0 && (
+                    <div className="rt-recess rt-rail-warn px-3 py-1.5 text-[11px] rt-muted flex items-center justify-between">
+                      <span>
+                        Notice: <strong className="rt-text-warn">{overduePending.length} task(s)</strong> from earlier today remain uncompleted.
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="space-y-1 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {directiveMode === 'UPCOMING' && (
+                          <span className="rt-btn-warn text-[9px] font-bold px-1.5 py-0.5 tracking-wider">
+                            NEXT
+                          </span>
+                        )}
+                        {directiveMode === 'OVERDUE' && (
+                          <span className="rt-btn-warn text-[9px] font-bold px-1.5 py-0.5 tracking-wider">
+                            OVERDUE
+                          </span>
+                        )}
+                        {directiveMode === 'PREVIEW' && (
+                          <span className="rt-tag text-[9px] font-bold px-1.5 py-0.5 tracking-wider">
+                            TARGET
+                          </span>
+                        )}
+                        <span className="rt-title text-base md:text-[18px]">
+                          {currentFocusTask.title}
+                        </span>
+                        <span className="text-[10px] uppercase rt-tag px-1.5 py-0 font-bold">
+                          {currentFocusTask.category}
+                        </span>
+                        <span
+                          className={`text-xs font-mono font-bold ${
+                            isWarnDirective ? 'rt-text-warn' : 'rt-text-active'
+                          }`}
+                        >
+                          [{currentFocusTask.time}]
+                        </span>
+                        {directiveMode === 'OVERDUE' && (
+                          <span className="rt-btn-accent text-[9px] font-bold px-1.5 py-0 tracking-wider">
+                            MISSED / OPEN
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs rt-prose leading-relaxed">
+                        {currentFocusTask.details || 'No additional instructions logged.'}
+                      </p>
+                      {directiveMode === 'OVERDUE' && (
+                        <p className="text-[11px] rt-muted font-mono italic">
+                          All scheduled routine hours for today have ended. This task was scheduled earlier at {currentFocusTask.time} and remains open.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {activePomodoroTaskId === currentFocusTask.id ? (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            pomodoroRef.current?.togglePlayPause();
+                          }}
+                          className="px-3 py-1.5 text-xs font-bold rt-badge-active animate-pulse cursor-pointer uppercase"
+                          title="Pomodoro focus session active on this task (Hotkey: P to pause)"
+                        >
+                          [POMODORO RUNNING (P)]
+                        </button>
+                      ) : (
+                        <button
+                          onClick={(e) => handleToggleTimer(currentFocusTask.id, e)}
+                          className={`px-3 py-1.5 text-xs font-bold cursor-pointer uppercase ${
+                            activeTimerTaskId === currentFocusTask.id
+                              ? 'rt-badge-active animate-pulse'
+                              : 'rt-btn-active'
+                          }`}
+                        >
+                          {activeTimerTaskId === currentFocusTask.id
+                            ? `[STOPWATCH: ${Math.floor(timerSeconds / 60)}:${String(
+                                timerSeconds % 60
+                              ).padStart(2, '0')}]`
+                            : directiveMode === 'UPCOMING'
+                            ? '[START EARLY]'
+                            : directiveMode === 'OVERDUE'
+                            ? '[START LATE]'
+                            : '[START TIMER]'}
+                        </button>
+                      )}
+
                       <button
-                        onClick={(e) => handleToggleTimer(currentFocusTask.id, e)}
-                        className={`px-3 py-1.5 text-xs font-bold border-2 border-black transition-none cursor-pointer uppercase ${
-                          activeTimerTaskId === currentFocusTask.id
-                            ? 'bg-black text-white animate-pulse'
-                            : 'bg-transparent text-black hover:bg-black hover:text-white'
-                        }`}
+                        onClick={() => toggleTaskCompletion(currentFocusTask.id)}
+                        className="px-3 py-1.5 text-xs font-bold rt-btn-primary cursor-pointer uppercase"
                       >
-                        {activeTimerTaskId === currentFocusTask.id
-                          ? `[STOPWATCH: ${Math.floor(timerSeconds / 60)}:${String(
-                              timerSeconds % 60
-                            ).padStart(2, '0')}]`
-                          : directiveMode === 'UPCOMING'
-                          ? '[START EARLY]'
-                          : directiveMode === 'OVERDUE'
-                          ? '[START LATE]'
-                          : '[START TIMER]'}
+                        [MARK DONE]
                       </button>
-                    )}
 
-                    <button
-                      onClick={() => toggleTaskCompletion(currentFocusTask.id)}
-                      className="px-3 py-1.5 text-xs font-bold border-2 border-black bg-black text-white hover:bg-black/80 transition-none cursor-pointer uppercase"
-                    >
-                      [MARK DONE]
-                    </button>
+                      <button
+                        onClick={(e) => handleOpenTimeEditModal(currentFocusTask, e)}
+                        className="px-2.5 py-1.5 text-xs font-bold rt-btn-subtle cursor-pointer uppercase"
+                        title="Edit exact tracked time for current directive task"
+                      >
+                        [EDIT TIME]
+                      </button>
 
-                    <button
-                      onClick={(e) => handleOpenTimeEditModal(currentFocusTask, e)}
-                      className="px-2.5 py-1.5 text-xs font-bold border-2 border-black bg-white text-black hover:bg-black hover:text-white transition-none cursor-pointer uppercase"
-                      title="Edit exact tracked time for current directive task"
-                    >
-                      [EDIT TIME]
-                    </button>
+                      <div className="rt-actions-quiet flex items-center gap-1.5">
+                        <button
+                          onClick={(e) => handleOpenEditModal(currentFocusTask, e)}
+                          className="px-2 py-1.5 text-xs font-bold rt-btn-ghost cursor-pointer uppercase"
+                          title="Edit this directive task"
+                        >
+                          [EDIT]
+                        </button>
 
-                    <button
-                      onClick={(e) => handleOpenEditModal(currentFocusTask, e)}
-                      className="px-2.5 py-1.5 text-xs font-bold border border-black hover:bg-black hover:text-white text-black transition-none cursor-pointer uppercase"
-                      title="Edit this directive task"
-                    >
-                      [EDIT TASK]
-                    </button>
+                        <button
+                          onClick={(e) => handleAdjustTime(currentFocusTask.id, 15, e)}
+                          className="px-2 py-1.5 text-xs font-bold rt-btn-ghost cursor-pointer"
+                        >
+                          +15m
+                        </button>
 
-                    <button
-                      onClick={(e) => handleAdjustTime(currentFocusTask.id, 15, e)}
-                      className="px-2 py-1.5 text-xs font-bold border border-black/40 hover:border-black text-black transition-none cursor-pointer"
-                    >
-                      +15m
-                    </button>
-
-                    <button
-                      onClick={(e) => handleAdjustTime(currentFocusTask.id, -15, e)}
-                      className="px-2 py-1.5 text-xs font-bold border border-black/40 hover:border-black text-black transition-none cursor-pointer"
-                    >
-                      -15m
-                    </button>
+                        <button
+                          onClick={(e) => handleAdjustTime(currentFocusTask.id, -15, e)}
+                          className="px-2 py-1.5 text-xs font-bold rt-btn-ghost cursor-pointer"
+                        >
+                          -15m
+                        </button>
+                      </div>
+                    </div>
                   </div>
+
+                  {/* SHOW NEXT UPCOMING TASK BANNER */}
+                  {nextUpcomingTask && (
+                    <div className="rt-dashed-t pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rt-btn-warn text-[9px] font-bold px-1.5 py-0.5 tracking-wider">
+                          {directiveMode === 'OVERDUE'
+                            ? 'NEXT OVERDUE:'
+                            : isDirectlyInSession
+                            ? 'NEXT:'
+                            : 'FOLLOWED BY:'}
+                        </span>
+                        <span className="rt-title text-xs sm:text-sm">
+                          {nextUpcomingTask.title}
+                        </span>
+                        <span className="font-mono rt-muted text-xs font-bold">
+                          [{nextUpcomingTask.time}]
+                        </span>
+                        <span className="text-[10px] uppercase rt-tag px-1 py-0 font-bold">
+                          {nextUpcomingTask.category}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={(e) => handleOpenEditModal(nextUpcomingTask, e)}
+                          className="rt-actions-quiet rt-btn-ghost px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                          title="Edit next upcoming task"
+                        >
+                          [EDIT NEXT]
+                        </button>
+                        <button
+                          onClick={(e) => handleToggleTimer(nextUpcomingTask.id, e)}
+                          className="rt-btn-active px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                          title="Start timer on next task early"
+                        >
+                          [START EARLY]
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-
-                {/* SHOW NEXT UPCOMING TASK BANNER */}
-                {nextUpcomingTask && (
-                  <div className="border-t border-black/20 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="bg-black text-white text-[9px] font-black px-1.5 py-0.5 tracking-wider">
-                        {directiveMode === 'OVERDUE'
-                          ? 'NEXT OVERDUE:'
-                          : isDirectlyInSession
-                          ? 'NEXT:'
-                          : 'FOLLOWED BY:'}
-                      </span>
-                      <span className="font-bold text-black text-xs sm:text-sm tracking-tight">
-                        {nextUpcomingTask.title}
-                      </span>
-                      <span className="font-mono text-black/70 text-xs font-bold">
-                        [{nextUpcomingTask.time}]
-                      </span>
-                      <span className="text-[10px] uppercase border border-black/40 px-1 py-0 font-bold">
-                        {nextUpcomingTask.category}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={(e) => handleOpenEditModal(nextUpcomingTask, e)}
-                        className="border border-black/40 hover:border-black px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer text-black"
-                        title="Edit next upcoming task"
-                      >
-                        [EDIT NEXT]
-                      </button>
-                      <button
-                        onClick={(e) => handleToggleTimer(nextUpcomingTask.id, e)}
-                        className="border border-black bg-transparent hover:bg-black hover:text-white px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer text-black"
-                        title="Start timer on next task early"
-                      >
-                        [START EARLY]
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
-            ) : scheduledTasks.length > 0 && completedCount === scheduledTasks.length ? (
-              <div className="border border-white bg-black p-4 text-center space-y-1">
-                <div className="text-xs font-bold text-white uppercase tracking-wider">
+              );
+            })() : scheduledTasks.length > 0 && completedCount === scheduledTasks.length ? (
+              <div className="rt-card-active p-4 text-center space-y-1">
+                <div className="text-xs font-bold rt-text-active uppercase tracking-wider">
                   *** ALL SCHEDULED TASKS COMPLETED FOR {currentSchedule.dayName.toUpperCase()} ***
                 </div>
-                <p className="text-xs opacity-60">
+                <p className="text-xs rt-prose">
                   Daily directive satisfied (100%). System standing by.
                 </p>
               </div>
             ) : null}
 
             {/* Quick Filter Search Bar */}
-            <div className="flex items-center gap-2 border border-white/30 bg-white/5 p-2 text-xs">
-              <span className="text-white font-bold opacity-60 font-mono">[/] FILTER:</span>
+            <div className="flex items-center gap-2 rt-recess p-2 text-xs">
+              <span className="rt-text-accent font-bold font-mono">[/] FILTER:</span>
               <input
                 ref={filterInputRef}
                 type="text"
@@ -1907,7 +1951,7 @@ export function TrackerView({
                   }
                 }}
                 placeholder="Filter tasks by title, category, or time... (Press / to focus, Esc to clear)"
-                className="flex-1 bg-transparent border-none text-white text-xs focus:outline-none placeholder:text-white/40 font-mono"
+                className="flex-1 bg-transparent border-none text-[var(--rt-text)] text-xs focus:outline-none placeholder:text-[var(--rt-muted)]/70 font-mono"
               />
               {filterQuery && (
                 <button
@@ -1916,7 +1960,7 @@ export function TrackerView({
                     setFilterQuery('');
                     filterInputRef.current?.focus();
                   }}
-                  className="text-[10px] uppercase font-bold text-white/70 hover:text-white px-1.5 py-0.5 border border-white/40 cursor-pointer"
+                  className="text-[10px] uppercase font-bold rt-btn-subtle px-1.5 py-0.5 cursor-pointer"
                 >
                   [CLEAR (ESC)]
                 </button>
@@ -1925,7 +1969,7 @@ export function TrackerView({
 
             {/* SCHEDULED ACTIVE TASKS */}
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] opacity-60 uppercase font-bold tracking-wider">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] rt-muted uppercase font-bold tracking-wider">
                 <span>
                   ACTIVE SCHEDULED TASKS ({filteredScheduledTasks.length}
                   {filterQuery ? ` / ${scheduledTasks.length}` : ''})
@@ -1933,7 +1977,7 @@ export function TrackerView({
                 {scheduledTasks.length > 0 && (
                   <button
                     onClick={handleDescheduleAllToday}
-                    className="border border-white/40 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer uppercase transition-none"
+                    className="rt-btn-subtle px-2 py-0.5 text-[10px] cursor-pointer uppercase"
                     title="Park/deschedule all active tasks for today in 1 click"
                   >
                     [DESCHEDULE ALL TODAY]
@@ -1942,11 +1986,11 @@ export function TrackerView({
               </div>
 
               {scheduledTasks.length === 0 ? (
-                <div className="p-6 border border-white/20 text-center text-xs opacity-60">
+                <div className="p-6 border border-dashed border-[var(--rt-border)] text-center text-xs rt-muted">
                   NO TASKS CURRENTLY SCHEDULED FOR {currentSchedule.dayName.toUpperCase()}. USE [+ ADD TASK] ABOVE OR ACTIVATE PARKED TASKS BELOW.
                 </div>
               ) : filteredScheduledTasks.length === 0 ? (
-                <div className="p-6 border border-white/20 text-center text-xs opacity-60">
+                <div className="p-6 border border-dashed border-[var(--rt-border)] text-center text-xs rt-muted">
                   NO TASKS MATCHING &quot;{filterQuery.toUpperCase()}&quot;. PRESS [ESC] TO CLEAR FILTER.
                 </div>
               ) : (
@@ -1960,7 +2004,7 @@ export function TrackerView({
                   const isRecurringAcrossDays = matches.length > 1;
                   const isNotice = task.taskType === 'timed_note';
 
-                  // Timed Notice: Render as a sleek milestone divider line between tasks (not a box)
+                  // Timed Notice: Render as a sleek dark milestone divider line between tasks (not a box)
                   if (isNotice) {
                     const noticeDisplayTime = parseSingleNoticeTime(task.time).formatted;
                     return (
@@ -1968,43 +2012,43 @@ export function TrackerView({
                         key={task.id}
                         className="py-2.5 my-1 flex items-center gap-2 font-mono group"
                       >
-                        <div className="h-px bg-white/40 flex-grow" />
-                        <div className="flex flex-wrap items-center gap-2 px-3 py-1 bg-black text-white border border-white/60 text-xs shrink-0 shadow-sm font-mono">
-                          <span className="font-bold text-black bg-white border border-white px-1.5 py-0.5 text-[10px]">
+                        <div className="h-px bg-[var(--rt-border-strong)] flex-grow" />
+                        <div className="flex flex-wrap items-center gap-2 px-3 py-1 rt-recess border border-[var(--rt-border-strong)] text-[var(--rt-text)] text-xs shrink-0 font-mono">
+                          <span className="font-bold rt-btn-warn px-1.5 py-0.5 text-[10px]">
                             {noticeDisplayTime}
                           </span>
-                          <span className="text-white/40 font-bold">//</span>
-                          <span className="font-bold tracking-tight text-white uppercase text-xs">
+                          <span className="rt-muted font-bold">//</span>
+                          <span className="rt-title text-[13px]">
                             {task.title}
                           </span>
                           {task.details &&
                             task.details !== 'Custom created task item.' &&
                             task.details !== 'Scratchpad item.' && (
-                              <span className="text-[11px] text-white/70 font-normal">
+                              <span className="text-[11px] rt-prose font-normal">
                                 — {task.details}
                               </span>
                             )}
-                          <span className="text-[9px] uppercase border border-white/30 px-1 py-0 text-white/70">
+                          <span className="text-[9px] uppercase rt-tag px-1 py-0">
                             {getCategoryLabel(task.category)}
                           </span>
-                          <div className="flex items-center gap-1.5 ml-1 border-l border-white/20 pl-2">
+                          <div className="rt-actions-quiet flex items-center gap-1.5 ml-1 border-l border-[var(--rt-border)] pl-2">
                             <button
                               onClick={(e) => handleOpenEditModal(task, e)}
-                              className="text-[10px] text-white/60 hover:text-white uppercase font-bold cursor-pointer"
+                              className="text-[10px] rt-muted hover:text-[var(--rt-text)] uppercase font-bold cursor-pointer"
                               title="Edit milestone notice"
                             >
                               [EDIT]
                             </button>
                             <button
                               onClick={(e) => handleRequestDelete(task, e)}
-                              className="text-[10px] text-white/60 hover:text-red-400 uppercase font-bold cursor-pointer"
+                              className="text-[10px] rt-muted hover:text-[var(--rt-accent)] uppercase font-bold cursor-pointer"
                               title="Delete milestone notice"
                             >
                               [DEL]
                             </button>
                           </div>
                         </div>
-                        <div className="h-px bg-white/40 flex-grow" />
+                        <div className="h-px bg-[var(--rt-border-strong)] flex-grow" />
                       </div>
                     );
                   }
@@ -2012,12 +2056,14 @@ export function TrackerView({
                   return (
                     <div
                       key={task.id}
-                      className={`border p-3 space-y-2 transition-none ${
+                      className={`group p-3.5 space-y-2 ${
                         isCompleted
-                          ? 'border-white/20 bg-black opacity-50'
-                          : isInProgress
-                          ? 'border-white bg-white/10 ring-1 ring-white'
-                          : 'border-white/30 bg-black hover:border-white/60'
+                          ? 'rt-recess rt-rail-active opacity-60 hover:opacity-95'
+                          : isInProgress || isTimerRunning || isPomodoroRunning
+                          ? 'rt-card-active rt-rail-active'
+                          : task.highlight
+                          ? 'rt-card rt-rail-accent'
+                          : 'rt-card rt-rail-muted'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -2027,12 +2073,12 @@ export function TrackerView({
                           className="flex items-start gap-2.5 cursor-pointer flex-1"
                         >
                           <span
-                            className={`text-xs px-2 py-0.5 font-bold border shrink-0 ${
+                            className={`text-xs px-2 py-0.5 font-bold shrink-0 ${
                               isCompleted
-                                ? 'bg-white text-black border-white'
+                                ? 'rt-badge-active'
                                 : isInProgress
-                                ? 'border-white text-black bg-white'
-                                : 'border-white/40 text-white/60'
+                                ? 'rt-btn-active'
+                                : 'rt-tag'
                             }`}
                           >
                             {isCompleted ? '[DONE]' : isInProgress ? '[IN_PROGRESS]' : '[PENDING]'}
@@ -2041,64 +2087,64 @@ export function TrackerView({
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`text-sm font-bold tracking-tight ${
-                                  isCompleted ? 'line-through opacity-70' : 'text-white'
+                                className={`rt-title text-[14px] sm:text-[15px] ${
+                                  isCompleted ? 'line-through rt-muted' : ''
                                 }`}
                               >
                                 {task.title}
                               </span>
 
                               {isInProgress && (
-                                <span className="bg-white text-black text-[9px] font-black px-1.5 py-0 tracking-wider">
+                                <span className="rt-badge-active text-[9px] font-bold px-1.5 py-0 tracking-wider">
                                   &gt;&gt; IN PROGRESS &lt;&lt;
                                 </span>
                               )}
 
                               {isPomodoroRunning && (
-                                <span className="bg-black text-white border border-white text-[9px] font-black px-1.5 py-0 tracking-wider animate-pulse">
+                                <span className="rt-btn-active text-[9px] font-bold px-1.5 py-0 tracking-wider animate-pulse">
                                   POMODORO ACTIVE
                                 </span>
                               )}
 
-                              <span className="text-xs font-mono opacity-60">
+                              <span className="text-xs font-mono rt-muted">
                                 [{task.time}]
                               </span>
 
-                              <span className="text-[10px] uppercase border border-white/30 px-1 py-0 opacity-75">
+                              <span className="text-[10px] uppercase rt-tag px-1 py-0">
                                 {getCategoryLabel(task.category)}
                               </span>
 
                               {isRecurringAcrossDays ? (
                                 <span
-                                  className="border border-white/60 bg-white/10 px-1 py-0 text-[9px] text-white font-mono"
+                                  className="rt-tag px-1 py-0 text-[9px] font-mono"
                                   title={`Recurring across ${matches.length} days: ${matches.map((m) => m.dayKey.toUpperCase()).join(', ')}`}
                                 >
                                   RECURRING ({matches.length}D)
                                 </span>
                               ) : (
-                                <span className="text-[10px] uppercase opacity-60 font-mono">
+                                <span className="text-[10px] uppercase rt-muted font-mono">
                                   {task.oneTimeDate ? `[ONE-TIME: ${task.oneTimeDate}]` : task.isRepetitive === false ? '[ONE-TIME]' : '[REPETITIVE]'}
                                 </span>
                               )}
 
                               {task.highlight && (
-                                <span className="bg-white text-black text-[9px] font-bold px-1 py-0">
+                                <span className="rt-btn-primary text-[9px] font-bold px-1 py-0">
                                   PRIORITY
                                 </span>
                               )}
                             </div>
 
-                            <p className="text-xs opacity-70 mt-1 leading-relaxed">
+                            <p className="text-xs rt-prose mt-1 leading-relaxed">
                               {task.details}
                             </p>
                           </div>
                         </div>
 
                         {/* Edit, Deschedule & Delete Actions */}
-                        <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                        <div className="rt-actions-quiet flex items-center gap-1.5 self-end sm:self-center shrink-0">
                           <button
                             onClick={(e) => handleOpenEditModal(task, e)}
-                            className="border border-white/40 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black font-bold uppercase transition-none cursor-pointer"
+                            className="rt-btn-ghost px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
                             title="Edit task specifications, category, time, or recurrence"
                           >
                             [EDIT]
@@ -2106,7 +2152,7 @@ export function TrackerView({
 
                           <button
                             onClick={(e) => handleRequestDeschedule(task, e)}
-                            className="border border-white/30 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black font-bold uppercase transition-none cursor-pointer"
+                            className="rt-btn-ghost px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
                             title="Deschedule / park this task (today only or all days)"
                           >
                             [DESCHEDULE]
@@ -2114,7 +2160,7 @@ export function TrackerView({
 
                           <button
                             onClick={(e) => handleRequestDelete(task, e)}
-                            className="border border-white/30 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black font-bold uppercase transition-none cursor-pointer"
+                            className="rt-btn-ghost hover:!border-[var(--rt-accent)] hover:!text-[var(--rt-accent)] px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
                             title="Delete task (today only or erase forever from all days)"
                           >
                             [DEL]
@@ -2123,25 +2169,25 @@ export function TrackerView({
                       </div>
 
                       {/* TIME TRACKER CONTROLS FOR THIS TASK */}
-                      <div className="border-t border-white/20 pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="rt-dashed-t pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div
                           onClick={(e) => handleOpenTimeEditModal(task, e)}
-                          className="flex items-center gap-2 cursor-pointer group"
+                          className="flex items-center gap-2 cursor-pointer"
                           title="Click to edit tracked time for this task on this day"
                         >
-                          <span className="text-[10px] opacity-60 uppercase font-bold">
+                          <span className="text-[10px] rt-muted uppercase font-bold">
                             TIME TRACKED:
                           </span>
-                          <span className="font-bold text-white font-mono group-hover:underline underline-offset-2">
+                          <span className="font-bold text-[var(--rt-text)] font-mono hover:underline underline-offset-2">
                             {formatMinutes(timeSpent)} / {task.durationMinutes}m planned
                           </span>
 
                           {timeSpent >= task.durationMinutes && (
-                            <span className="bg-white text-black text-[9px] font-bold px-1 py-0">
+                            <span className="rt-badge-active text-[9px] font-bold px-1 py-0">
                               GOAL MET
                             </span>
                           )}
-                          <span className="text-[10px] font-mono opacity-50 group-hover:opacity-100">
+                          <span className="rt-actions-quiet text-[10px] font-mono rt-muted">
                             [EDIT]
                           </span>
                         </div>
@@ -2154,7 +2200,7 @@ export function TrackerView({
                                 e.stopPropagation();
                                 pomodoroRef.current?.togglePlayPause();
                               }}
-                              className="px-2 py-0.5 text-xs font-bold border border-white bg-white text-black animate-pulse transition-none cursor-pointer uppercase"
+                              className="px-2 py-0.5 text-xs font-bold rt-badge-active animate-pulse cursor-pointer uppercase"
                               title="Pomodoro focus session active on this task (Hotkey: P)"
                             >
                               [POMODORO RUNNING (P)]
@@ -2162,10 +2208,10 @@ export function TrackerView({
                           ) : (
                             <button
                               onClick={(e) => handleToggleTimer(task.id, e)}
-                              className={`px-2 py-0.5 text-xs font-bold border transition-none cursor-pointer ${
+                              className={`px-2 py-0.5 text-xs font-bold cursor-pointer ${
                                 isTimerRunning
-                                  ? 'bg-white text-black border-white animate-pulse'
-                                  : 'border-white/50 text-white hover:border-white'
+                                  ? 'rt-badge-active animate-pulse'
+                                  : 'rt-btn-active'
                               }`}
                             >
                               {isTimerRunning
@@ -2179,34 +2225,36 @@ export function TrackerView({
                           {/* Dedicated Edit Time Modal Button */}
                           <button
                             onClick={(e) => handleOpenTimeEditModal(task, e)}
-                            className="border border-white bg-white text-black px-2 py-0.5 text-[10px] font-bold uppercase hover:bg-white/80 cursor-pointer transition-none"
+                            className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
                             title="Edit exact tracked time or set minutes directly"
                           >
                             [EDIT TIME]
                           </button>
 
                           {/* Quick manual adjusters */}
-                          <button
-                            onClick={(e) => handleAdjustTime(task.id, 15, e)}
-                            className="border border-white/30 px-1.5 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer font-bold"
-                            title="Quick add 15 minutes"
-                          >
-                            +15m
-                          </button>
-                          <button
-                            onClick={(e) => handleAdjustTime(task.id, 30, e)}
-                            className="border border-white/30 px-1.5 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer font-bold"
-                            title="Quick add 30 minutes"
-                          >
-                            +30m
-                          </button>
-                          <button
-                            onClick={(e) => handleAdjustTime(task.id, -15, e)}
-                            className="border border-white/30 px-1.5 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer"
-                            title="Quick subtract 15 minutes"
-                          >
-                            -15m
-                          </button>
+                          <div className="rt-actions-quiet flex items-center gap-1">
+                            <button
+                              onClick={(e) => handleAdjustTime(task.id, 15, e)}
+                              className="rt-btn-ghost px-1.5 py-0.5 text-[10px] cursor-pointer font-bold"
+                              title="Quick add 15 minutes"
+                            >
+                              +15m
+                            </button>
+                            <button
+                              onClick={(e) => handleAdjustTime(task.id, 30, e)}
+                              className="rt-btn-ghost px-1.5 py-0.5 text-[10px] cursor-pointer font-bold"
+                              title="Quick add 30 minutes"
+                            >
+                              +30m
+                            </button>
+                            <button
+                              onClick={(e) => handleAdjustTime(task.id, -15, e)}
+                              className="rt-btn-ghost px-1.5 py-0.5 text-[10px] cursor-pointer"
+                              title="Quick subtract 15 minutes"
+                            >
+                              -15m
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -2217,13 +2265,15 @@ export function TrackerView({
 
             {/* DESCHEDULED / PARKED TASKS SECTION */}
             {descheduledTasks.length > 0 && (
-              <div className="space-y-2 pt-4 border-t border-white/20">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] opacity-60 uppercase font-bold tracking-wider">
-                  <span>DESCHEDULED / PARKED TASKS ({descheduledTasks.length})</span>
+              <div className="space-y-2 pt-4 rt-dashed-t">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] rt-muted uppercase font-bold tracking-wider">
+                  <span className="rt-text-warn">
+                    DESCHEDULED / PARKED TASKS ({descheduledTasks.length})
+                  </span>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleRestoreAllToday}
-                      className="border border-white/40 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer uppercase transition-none"
+                      className="rt-btn-subtle px-2 py-0.5 text-[10px] cursor-pointer uppercase"
                       title="Restore all parked tasks back to active on today in 1 click"
                     >
                       [RESTORE ALL TODAY]
@@ -2232,7 +2282,7 @@ export function TrackerView({
                   </div>
                 </div>
 
-                <div className="divide-y divide-white/10 border border-white/20 bg-black">
+                <div className="divide-y divide-[var(--rt-border)] rt-recess">
                   {filteredDescheduledTasks.map((task) => {
                     const matches = findRoutineMatches(task, schedules);
                     const isRecurringAcrossDays = matches.length > 1;
@@ -2240,56 +2290,58 @@ export function TrackerView({
                     return (
                       <div
                         key={task.id}
-                        className="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 opacity-65 hover:opacity-100 transition-none"
+                        className="group rt-rail-warn p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 opacity-75 hover:opacity-100 transition-opacity"
                       >
                         <div className="space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold text-white line-through">
+                            <span className="rt-title text-[13px] line-through">
                               {task.title}
                             </span>
-                            <span className="text-[10px] uppercase border border-white/30 px-1 py-0">
+                            <span className="text-[10px] uppercase rt-tag px-1 py-0">
                               {getCategoryLabel(task.category)}
                             </span>
-                            <span className="text-[10px] opacity-60 font-mono">
+                            <span className="text-[10px] rt-muted font-mono">
                               [{task.time}]
                             </span>
                             {isRecurringAcrossDays && (
                               <span
-                                className="border border-white/40 px-1 py-0 text-[9px] text-white/80 font-mono"
+                                className="rt-tag px-1 py-0 text-[9px] font-mono"
                                 title={`Recurs across ${matches.length} days: ${matches.map((m) => m.dayKey.toUpperCase()).join(', ')}`}
                               >
                                 RECURRING ({matches.length}D)
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] opacity-60">{task.details}</p>
+                          <p className="text-[11px] rt-prose">{task.details}</p>
                         </div>
 
                         <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                          <button
-                            onClick={(e) => handleOpenTimeEditModal(task, e)}
-                            className="border border-white/40 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer uppercase font-mono"
-                            title="Edit or view tracked time for this parked task on this day"
-                          >
-                            [TIME: {formatMinutes(dateTrackedTimeMap[task.id] || 0)}]
-                          </button>
-                          <button
-                            onClick={(e) => handleOpenEditModal(task, e)}
-                            className="border border-white/40 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer uppercase"
-                            title="Edit this parked task"
-                          >
-                            [EDIT]
-                          </button>
+                          <div className="rt-actions-quiet flex items-center gap-1.5">
+                            <button
+                              onClick={(e) => handleOpenTimeEditModal(task, e)}
+                              className="rt-btn-ghost px-2 py-0.5 text-[10px] cursor-pointer uppercase font-mono"
+                              title="Edit or view tracked time for this parked task on this day"
+                            >
+                              [TIME: {formatMinutes(dateTrackedTimeMap[task.id] || 0)}]
+                            </button>
+                            <button
+                              onClick={(e) => handleOpenEditModal(task, e)}
+                              className="rt-btn-ghost px-2 py-0.5 text-[10px] cursor-pointer uppercase"
+                              title="Edit this parked task"
+                            >
+                              [EDIT]
+                            </button>
+                          </div>
                           <button
                             onClick={(e) => handleRequestSchedule(task, e)}
-                            className="border border-white bg-white text-black px-2 py-0.5 text-[10px] font-bold uppercase transition-none cursor-pointer"
+                            className="rt-btn-primary px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
                             title="Restore this task (today only or across all days)"
                           >
                             [SCHEDULE]
                           </button>
                           <button
                             onClick={(e) => handleRequestDelete(task, e)}
-                            className="border border-white/40 px-2 py-0.5 text-[10px] text-white hover:bg-white hover:text-black cursor-pointer uppercase"
+                            className="rt-actions-quiet rt-btn-ghost hover:!border-[var(--rt-accent)] hover:!text-[var(--rt-accent)] px-2 py-0.5 text-[10px] cursor-pointer uppercase"
                             title="Delete task (today only or erase forever from all days)"
                           >
                             [DEL]
@@ -2304,20 +2356,20 @@ export function TrackerView({
           </div>
 
           {/* Quick interactive action strip at bottom of timeline */}
-          <div className="border-t border-white/20 p-3 bg-black flex flex-wrap items-center justify-between text-xs gap-2">
-            <div className="opacity-60 text-[11px]">
+          <div className="border-t border-[var(--rt-border)] p-3 rt-recess flex flex-wrap items-center justify-between text-xs gap-2">
+            <div className="rt-muted text-[11px]">
               SCHEDULED: {scheduledTasks.length} | PARKED: {descheduledTasks.length}
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => saveCompletion(scheduledTasks.map((t) => t.id))}
-                className="border border-white/40 bg-black px-2 py-1 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer"
+                className="rt-btn-active px-2 py-1 text-xs cursor-pointer font-bold"
               >
                 [MARK ALL DONE]
               </button>
               <button
                 onClick={() => saveCompletion([])}
-                className="border border-white/40 bg-black px-2 py-1 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer"
+                className="rt-btn-subtle px-2 py-1 text-xs cursor-pointer"
               >
                 [RESET DAY]
               </button>
@@ -2329,54 +2381,57 @@ export function TrackerView({
         {/* Right Column: _SYSTEM_STATS & TIME LOGGED SUMMARY */}
         <section className="w-full lg:w-80 flex flex-col gap-6">
           {/* Card 1: _PROGRESS_METER */}
-          <div className="border border-white bg-black">
-            <div className="bg-white text-black text-xs px-4 py-1 font-bold flex items-center justify-between">
-              <span>_PROGRESS_METER</span>
-              <span className="text-[10px] font-mono">{percentage}%</span>
+          <div className="rt-pane">
+            <div className="rt-sec-head text-xs px-4 py-2 font-bold flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rt-sec-dot inline-block" />
+                <span>_PROGRESS_METER</span>
+              </div>
+              <span className="text-[11px] font-mono rt-sec-head-sub">{percentage}%</span>
             </div>
 
             <div className="p-4 space-y-4">
               <div className="space-y-1">
-                <div className="text-[10px] opacity-60 uppercase font-bold">ASCII METRIC:</div>
-                <div className="font-mono text-xs font-bold text-white select-all overflow-x-auto">
+                <div className="text-[10px] rt-muted uppercase font-bold">ASCII METRIC:</div>
+                <div className="font-mono text-xs font-bold rt-text-active select-all overflow-x-auto">
                   {asciiBar}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs border-t border-white/20 pt-3">
-                <div>
-                  <span className="opacity-50 text-[10px] uppercase block">Scheduled:</span>
-                  <span className="font-bold text-white">{totalTasks} tasks</span>
+              <div className="rt-spec-row grid grid-cols-2 divide-x divide-[var(--rt-border)] text-xs">
+                <div className="rt-spec-cell">
+                  <span className="rt-muted text-[10px] uppercase block">Scheduled:</span>
+                  <span className="font-bold text-[var(--rt-text)]">{totalTasks} tasks</span>
                 </div>
-                <div>
-                  <span className="opacity-50 text-[10px] uppercase block">Completed:</span>
-                  <span className="font-bold text-white">
+                <div className="rt-spec-cell">
+                  <span className="rt-muted text-[10px] uppercase block">Completed:</span>
+                  <span className="font-bold rt-text-active">
                     {completedCount} / {totalTasks}
                   </span>
                 </div>
               </div>
 
               {untimedTotalCount > 0 && (
-                <div className="border-t border-white/20 pt-2 flex items-center justify-between text-xs font-mono">
-                  <span className="opacity-60 text-[10px] uppercase">Scratchpad Items:</span>
-                  <span className="font-bold text-white">
+                <div className="rt-dashed-t pt-2 flex items-center justify-between text-xs font-mono">
+                  <span className="rt-muted text-[10px] uppercase">Scratchpad Items:</span>
+                  <span className="font-bold text-[var(--rt-text)]">
                     {untimedCompletedCount} / {untimedTotalCount} checked
                   </span>
                 </div>
               )}
 
               {/* ASCII style switcher */}
-              <div className="border-t border-white/20 pt-3 space-y-2">
-                <div className="text-[10px] opacity-60 uppercase font-bold">METER FORMAT:</div>
+              <div className="rt-dashed-t pt-3 space-y-2">
+                <div className="text-[10px] rt-muted uppercase font-bold">METER FORMAT:</div>
                 <div className="grid grid-cols-4 gap-1">
                   {(['blocks', 'equals', 'hashes', 'pipes'] as AsciiBarStyle[]).map((style) => (
                     <button
                       key={style}
                       onClick={() => setAsciiStyle(style)}
-                      className={`text-[10px] py-1 border font-mono transition-none cursor-pointer uppercase ${
+                      className={`text-[10px] py-1 font-mono cursor-pointer uppercase ${
                         asciiStyle === style
-                          ? 'border-white bg-white text-black font-bold'
-                          : 'border-white/30 text-white/70 hover:border-white hover:text-white'
+                          ? 'rt-nav-tab-active font-bold'
+                          : 'rt-nav-tab'
                       }`}
                     >
                       {style}
@@ -2387,7 +2442,7 @@ export function TrackerView({
 
               <button
                 onClick={copyAsciiReport}
-                className="w-full border border-white bg-black py-1.5 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer font-bold uppercase tracking-wider"
+                className="w-full rt-btn-accent py-1.5 text-xs cursor-pointer font-bold uppercase tracking-wider"
               >
                 {copyFeedback ? `[${copyFeedback}]` : '[COPY ASCII STATUS]'}
               </button>
@@ -2457,38 +2512,41 @@ export function TrackerView({
 
       {/* Edit Tracked Time Modal for this Active Day */}
       {timeEditTargetTask && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="border-2 border-white bg-black max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/20 pb-2">
-              <span className="text-sm font-bold text-white uppercase tracking-wider">
-                _EDIT_TRACKED_TIME // {selectedDateStr}
-              </span>
+        <div className="fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
+          <div className="rt-modal max-w-md w-full">
+            <div className="rt-sec-head px-4 py-2.5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rt-sec-dot inline-block" />
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  _EDIT_TRACKED_TIME // {selectedDateStr}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setTimeEditTargetTask(null)}
-                className="text-white hover:opacity-60 text-xs font-bold font-mono cursor-pointer"
+                className="rt-btn-subtle px-2 py-0.5 text-[10px] font-bold font-mono cursor-pointer"
               >
                 [X CLOSE]
               </button>
             </div>
 
-            <form onSubmit={handleSaveTimeEdit} className="space-y-3.5 text-xs">
-              <div className="bg-white/5 border border-white/20 p-3 space-y-1">
-                <div className="text-[10px] opacity-60 uppercase font-bold">TASK SPECIFICATION:</div>
-                <div className="text-white font-bold text-sm tracking-tight">{timeEditTargetTask.title}</div>
-                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] opacity-75">
-                  <span className="uppercase border border-white/30 px-1 py-0 text-[10px]">
+            <form onSubmit={handleSaveTimeEdit} className="p-5 space-y-3.5 text-xs">
+              <div className="rt-recess p-3 space-y-1">
+                <div className="text-[10px] rt-muted uppercase font-bold">TASK SPECIFICATION:</div>
+                <div className="text-[var(--rt-text)] font-bold text-sm tracking-tight">{timeEditTargetTask.title}</div>
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] rt-muted">
+                  <span className="uppercase rt-tag px-1 py-0 text-[10px]">
                     {timeEditTargetTask.category}
                   </span>
                   <span>•</span>
-                  <span>Planned: <strong>{timeEditTargetTask.durationMinutes}m</strong></span>
+                  <span>Planned: <strong className="text-[var(--rt-text)]">{timeEditTargetTask.durationMinutes}m</strong></span>
                   <span>•</span>
-                  <span>Currently Tracked: <strong>{formatMinutes(dateTrackedTimeMap[timeEditTargetTask.id] || 0)}</strong></span>
+                  <span>Currently Tracked: <strong className="rt-text-active">{formatMinutes(dateTrackedTimeMap[timeEditTargetTask.id] || 0)}</strong></span>
                 </div>
               </div>
 
               <div className="space-y-1 pt-1">
-                <label className="text-[10px] opacity-70 uppercase font-bold block">
+                <label className="text-[10px] rt-muted uppercase font-bold block">
                   ENTER EXACT TOTAL MINUTES FOR THIS DAY:
                 </label>
                 <div className="flex items-center gap-2">
@@ -2497,31 +2555,31 @@ export function TrackerView({
                     min="0"
                     value={customExactMinutes}
                     onChange={(e) => setCustomExactMinutes(e.target.value)}
-                    className="flex-1 bg-black border border-white/40 px-3 py-1.5 text-base text-white font-mono focus:border-white focus:outline-none"
+                    className="flex-1 rt-input px-3 py-1.5 text-base font-mono"
                     placeholder="0"
                     autoFocus
                   />
-                  <span className="text-xs font-mono opacity-60">minutes</span>
+                  <span className="text-xs font-mono rt-muted">minutes</span>
                 </div>
               </div>
 
               {/* Quick Preset Buttons */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-[10px] opacity-70 uppercase font-bold block">
+                <label className="text-[10px] rt-muted uppercase font-bold block">
                   QUICK PRESETS (SET EXACT TOTAL):
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
                   <button
                     type="button"
                     onClick={() => setCustomExactMinutes('0')}
-                    className="py-1 text-xs border border-white/30 text-white hover:border-white font-mono cursor-pointer transition-none"
+                    className="py-1 text-xs rt-btn-subtle font-mono cursor-pointer"
                   >
                     0m (Reset)
                   </button>
                   <button
                     type="button"
                     onClick={() => setCustomExactMinutes(String(timeEditTargetTask.durationMinutes))}
-                    className="py-1 text-xs border border-white/30 text-white hover:border-white font-mono cursor-pointer transition-none"
+                    className="py-1 text-xs rt-btn-subtle font-mono cursor-pointer"
                   >
                     Planned ({timeEditTargetTask.durationMinutes}m)
                   </button>
@@ -2530,7 +2588,7 @@ export function TrackerView({
                       key={mins}
                       type="button"
                       onClick={() => setCustomExactMinutes(String(mins))}
-                      className="py-1 text-xs border border-white/30 text-white hover:border-white font-mono cursor-pointer transition-none"
+                      className="py-1 text-xs rt-btn-subtle font-mono cursor-pointer"
                     >
                       {mins}m
                     </button>
@@ -2540,7 +2598,7 @@ export function TrackerView({
 
               {/* Relative Adjustments */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-[10px] opacity-70 uppercase font-bold block">
+                <label className="text-[10px] rt-muted uppercase font-bold block">
                   OR ADJUST CURRENT VALUE:
                 </label>
                 <div className="grid grid-cols-6 gap-1">
@@ -2552,7 +2610,7 @@ export function TrackerView({
                         const cur = parseInt(customExactMinutes) || 0;
                         setCustomExactMinutes(String(Math.max(0, cur + delta)));
                       }}
-                      className="py-1 text-xs border border-white/30 text-white hover:border-white font-mono cursor-pointer transition-none text-center"
+                      className="py-1 text-xs rt-btn-subtle font-mono cursor-pointer text-center"
                     >
                       {delta > 0 ? `+${delta}m` : `${delta}m`}
                     </button>
@@ -2560,17 +2618,17 @@ export function TrackerView({
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/20">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--rt-border)]">
                 <button
                   type="button"
                   onClick={() => setTimeEditTargetTask(null)}
-                  className="border border-white/40 px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black transition-none cursor-pointer"
+                  className="rt-btn-subtle px-3 py-1.5 text-xs cursor-pointer font-bold uppercase"
                 >
                   CANCEL
                 </button>
                 <button
                   type="submit"
-                  className="border border-white bg-white text-black px-4 py-1.5 text-xs font-bold hover:bg-white/90 transition-none cursor-pointer uppercase"
+                  className="rt-btn-primary px-4 py-1.5 text-xs font-bold cursor-pointer uppercase"
                 >
                   SAVE TRACKED TIME ({customExactMinutes}m)
                 </button>
@@ -2583,64 +2641,66 @@ export function TrackerView({
       {/* Confirmation Modal for Complete Removal Across All Days */}
       {isConfirmRemoveAllOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono text-white"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs font-mono"
           onClick={() => setIsConfirmRemoveAllOpen(false)}
         >
           <div
-            className="w-full max-w-lg border-2 border-red-500 bg-black shadow-2xl p-6 space-y-4"
+            className="w-full max-w-lg rt-modal border-[var(--rt-accent)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-red-500/40 pb-2">
-              <div className="flex items-center gap-2 text-red-400 font-black text-sm uppercase">
-                <span className="w-2.5 h-2.5 bg-red-500 animate-pulse" />
+            <div className="rt-sec-head px-5 py-2.5 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider">
+                <span className="w-2.5 h-2.5 rt-sec-dot animate-pulse" />
                 <span>_CONFIRM_REMOVE_ALL_TASKS</span>
               </div>
               <button
                 onClick={() => setIsConfirmRemoveAllOpen(false)}
-                className="text-white/60 hover:text-white font-bold text-xs cursor-pointer"
+                className="rt-btn-subtle px-2 py-0.5 font-bold text-[10px] cursor-pointer"
               >
                 [X]
               </button>
             </div>
 
-            <div className="space-y-3 text-xs leading-relaxed">
-              <p className="font-bold text-white">
-                Are you sure you want to completely remove ALL tasks across all 7 days (Monday through Sunday)?
-              </p>
+            <div className="p-6 space-y-4">
+              <div className="space-y-3 text-xs leading-relaxed">
+                <p className="font-bold text-[var(--rt-text)]">
+                  Are you sure you want to completely remove ALL tasks across all 7 days (Monday through Sunday)?
+                </p>
 
-              <div className="bg-red-950/20 border border-red-500/30 p-3 space-y-2 text-white/90">
-                <div className="font-bold text-red-300 uppercase text-[11px]">
-                  SCOPE: {totalTasksInCycle} TOTAL TASKS ({activeTasksInCycle} active, {parkedTasksInCycle} parked)
+                <div className="rt-recess border border-[var(--rt-accent)] p-3 space-y-2">
+                  <div className="font-bold rt-text-accent uppercase text-[11px]">
+                    SCOPE: {totalTasksInCycle} TOTAL TASKS ({activeTasksInCycle} active, {parkedTasksInCycle} parked)
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] rt-prose">
+                    <li>
+                      <strong className="text-[var(--rt-text)]">0-Hour Tasks:</strong> Any task with 0 logged minutes will be permanently removed from schedules, metrics, and audit.
+                    </li>
+                    <li>
+                      <strong className="text-[var(--rt-text)]">Preserved Audits &amp; Metrics:</strong> Any task with actual logged work (&gt; 0 minutes or completed sessions) will keep its tracked time and session counts 100% intact in history and audit.
+                    </li>
+                    <li>
+                      <strong className="text-[var(--rt-text)]">Cycle Slate:</strong> All 7 days will be reset to a clean slate, ready for adding new routines.
+                    </li>
+                  </ul>
                 </div>
-                <ul className="list-disc pl-4 space-y-1 text-[11px] text-white/80">
-                  <li>
-                    <strong>0-Hour Tasks:</strong> Any task with 0 logged minutes will be permanently removed from schedules, metrics, and audit.
-                  </li>
-                  <li>
-                    <strong>Preserved Audits &amp; Metrics:</strong> Any task with actual logged work (&gt; 0 minutes or completed sessions) will keep its tracked time and session counts 100% intact in history and audit.
-                  </li>
-                  <li>
-                    <strong>Cycle Slate:</strong> All 7 days will be reset to a clean slate, ready for adding new routines.
-                  </li>
-                </ul>
               </div>
-            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/20">
-              <button
-                type="button"
-                onClick={() => setIsConfirmRemoveAllOpen(false)}
-                className="border border-white/40 px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black cursor-pointer font-bold uppercase transition-none"
-              >
-                CANCEL
-              </button>
-              <button
-                type="button"
-                onClick={handleRemoveAllTasksAcrossAllDays}
-                className="border border-red-500 bg-red-600 text-white px-4 py-1.5 text-xs font-black uppercase hover:bg-red-500 cursor-pointer transition-none shadow-md"
-              >
-                CONFIRM &amp; REMOVE ALL TASKS
-              </button>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--rt-border)]">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmRemoveAllOpen(false)}
+                  className="rt-btn-subtle px-3 py-1.5 text-xs cursor-pointer font-bold uppercase"
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRemoveAllTasksAcrossAllDays}
+                  className="rt-btn-primary px-4 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                >
+                  CONFIRM &amp; REMOVE ALL TASKS
+                </button>
+              </div>
             </div>
           </div>
         </div>

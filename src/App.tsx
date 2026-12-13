@@ -42,9 +42,11 @@ import {
   getVaultLastSync,
 } from './services/driveVaultService';
 import { getCustomShortcuts, isMatchingKey } from './data/shortcutStore';
+import { AppTheme, loadTheme, saveTheme, applyThemeToDocument } from './data/themeStore';
 import { ActiveTab, DaySchedule, MonthLogRecord } from './types';
 
 export default function App() {
+  const [theme, setTheme] = useState<AppTheme>(() => loadTheme());
   const [activeView, setActiveView] = useState<ActiveTab>('tracker');
   const [selectedDay, setSelectedDay] = useState<string>(() => getDayKeyFromDate());
   const [isBackupOpen, setIsBackupOpen] = useState<boolean>(false);
@@ -74,6 +76,20 @@ export default function App() {
   const [history, setHistory] = useState<MonthLogRecord[]>(() => {
     return loadHierarchyHistory();
   });
+
+  // Sync theme attribute on document root
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
+  const handleSetTheme = (nextTheme: AppTheme) => {
+    setTheme(nextTheme);
+    saveTheme(nextTheme);
+  };
+
+  const handleToggleTheme = () => {
+    handleSetTheme(theme === 'cyber' ? 'mono' : 'cyber');
+  };
 
   // Check and run automatic nightly backup when user uses app at night
   useEffect(() => {
@@ -354,7 +370,7 @@ export default function App() {
   ]);
 
   return (
-    <div className="min-h-screen bg-black text-white font-mono flex flex-col p-4 md:p-8 selection:bg-white selection:text-black">
+    <div className="min-h-screen rt-shell flex flex-col p-4 md:p-8">
       <div className="w-full max-w-6xl mx-auto flex-1 flex flex-col">
         {/* Fixed top editorial header */}
         <Header
@@ -363,6 +379,8 @@ export default function App() {
           selectedDay={selectedDay}
           setSelectedDay={setSelectedDay}
           schedules={schedules}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onOpenBulkIngest={() => setIsBulkIngestOpen(true)}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenShortcuts={() => setIsShortcutsOpen(true)}
@@ -373,14 +391,14 @@ export default function App() {
 
         {/* Global Sync Notification Banner */}
         {syncToast && (
-          <div className="mb-4 border-2 border-white bg-white text-black p-3 text-xs font-bold flex items-center justify-between shadow-lg">
+          <div className="mb-4 rt-toast p-3 text-xs font-bold flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="inline-block w-2 h-2 bg-black animate-pulse" />
+              <span className="inline-block w-2 h-2 rt-sec-dot animate-pulse" />
               <span>{syncToast}</span>
             </div>
             <button
               onClick={() => setSyncToast(null)}
-              className="text-[10px] uppercase font-black px-2 py-0.5 border border-black hover:bg-black hover:text-white transition-none cursor-pointer"
+              className="text-[10px] uppercase font-black px-2 py-0.5 rt-btn-subtle cursor-pointer"
             >
               [DISMISS]
             </button>
@@ -480,6 +498,8 @@ export default function App() {
           onClose={() => setIsSettingsOpen(false)}
           schedules={schedules}
           history={history}
+          theme={theme}
+          onSetTheme={handleSetTheme}
           onApplyTemplate={handleApplyTemplate}
           onRestoreSystem={handleRestoreSystem}
           onPurgeAndStartClean={handlePurgeAndStartClean}
@@ -503,18 +523,18 @@ export default function App() {
         />
 
         {/* Editorial Aesthetic Footer */}
-        <footer className="mt-8 pt-4 border-t border-white flex flex-col md:flex-row justify-between items-start md:items-end text-[10px] tracking-widest opacity-80 gap-2">
+        <footer className="mt-8 pt-4 border-t border-[var(--rt-border)] flex flex-col md:flex-row justify-between items-start md:items-end text-[10px] tracking-widest rt-muted gap-2">
           <div>USER: CS_3RD_YEAR_STUDENT // ROOT_ACCESS_GRANTED</div>
           <button
             type="button"
             onClick={() => setIsShortcutsOpen(true)}
-            className="hover:underline cursor-pointer text-left text-white/90"
+            className="hover:text-[var(--rt-text)] cursor-pointer text-left transition-colors"
             title="Click to view all keyboard shortcuts (Hotkey: K)"
           >
             HOTKEYS: [1] TRACKER  [2] TODOS  [3] HIERARCHY  [4] TASK_AUDIT  [5] HABITS  [K] CHEAT_SHEET
           </button>
-          <div>LOC: 127.0.0.1 // DEV_ENV: METRICS_LOG_ENGINE</div>
-          <div className="animate-pulse font-bold text-white">_ CMD: READY</div>
+          <div>LOC: 127.0.0.1 // THEME: {theme === 'cyber' ? 'CRIMSON' : 'MONOCHROME'}</div>
+          <div className="font-bold rt-text-active">_ CMD: READY</div>
         </footer>
       </div>
     </div>

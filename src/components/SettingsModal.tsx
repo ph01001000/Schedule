@@ -54,6 +54,8 @@ import {
   ShortcutConfig,
 } from '../data/shortcutStore';
 
+import { AppTheme } from '../data/themeStore';
+
 export type SettingsTab = 'templates' | 'sounds' | 'archive' | 'categories' | 'cloud' | 'system';
 
 interface SettingsModalProps {
@@ -61,6 +63,8 @@ interface SettingsModalProps {
   onClose: () => void;
   schedules: Record<string, DaySchedule>;
   history: MonthLogRecord[];
+  theme: AppTheme;
+  onSetTheme: (theme: AppTheme) => void;
   onApplyTemplate: (template: RoutineTemplate) => void;
   onRestoreSystem: (
     newSchedules: Record<string, DaySchedule>,
@@ -78,6 +82,8 @@ export function SettingsModal({
   onClose,
   schedules,
   history,
+  theme,
+  onSetTheme,
   onApplyTemplate,
   onRestoreSystem,
   onPurgeAndStartClean,
@@ -526,24 +532,24 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl h-[92vh] max-h-[820px] bg-black border-2 border-white flex flex-col shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl h-[92vh] max-h-[820px] rt-modal flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* --- Top Console Header --- */}
-        <div className="bg-white text-black px-4 py-2 flex items-center justify-between font-bold text-xs uppercase shrink-0 border-b border-black">
+        <div className="rt-sec-head px-4 py-2.5 flex items-center justify-between font-bold text-xs uppercase shrink-0">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-black" />
-            <span className="tracking-wider">_SYSTEM_SETTINGS_CONSOLE</span>
-            <span className="text-[10px] opacity-70 font-normal hidden sm:inline">
+            <span className="inline-block w-2 h-2 rt-sec-dot" />
+            <span className="tracking-wider">[_SYSTEM_SETTINGS_CONSOLE]</span>
+            <span className="text-[10px] rt-sec-head-sub font-normal hidden sm:inline">
               // ACTIVE: [{activeTab.toUpperCase()}]
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-[10px] opacity-70 hidden md:inline">[KEYS: 1-5 TABS, ESC CLOSE]</span>
+            <span className="text-[10px] rt-sec-head-sub hidden md:inline">[KEYS: 1-6 TABS, ESC CLOSE]</span>
             <button
               type="button"
               onClick={onClose}
-              className="text-black hover:bg-black hover:text-white px-2 py-0.5 border border-black text-xs font-black transition-none cursor-pointer uppercase"
+              className="rt-btn-subtle px-2 py-0.5 text-xs font-black cursor-pointer uppercase"
               title="Close Settings (Esc)"
             >
               [X CLOSE]
@@ -1448,14 +1454,94 @@ export function SettingsModal({
                 </p>
               </div>
 
+              {/* Theme & Visual Appearance Selector */}
+              <div className="rt-pane p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 rt-dashed-b pb-2">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider rt-text-accent block">
+                      [APPEARANCE // THEME MODE]
+                    </span>
+                    <span className="text-[11px] rt-prose">
+                      Switch between Bare-Metal Crimson Terminal (default) and Classic Monochrome.
+                    </span>
+                  </div>
+                  <span className="rt-tag px-2 py-0.5 text-[10px] font-bold uppercase">
+                    ACTIVE: {theme === 'cyber' ? 'CRIMSON' : 'MONOCHROME'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSetTheme('cyber');
+                      showToast('[THEME APPLIED]: Crimson Terminal active.');
+                    }}
+                    className={`p-3.5 text-left cursor-pointer space-y-2 ${
+                      theme === 'cyber' ? 'rt-card-accent' : 'rt-card'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase text-[var(--rt-text)]">
+                        CRIMSON TERMINAL
+                      </span>
+                      {theme === 'cyber' && (
+                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase">
+                          ACTIVE
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] rt-prose leading-relaxed">
+                      Obsidian 3-tier surfaces (#040405 / #0a0a0d), crimson #ff1e38 accents, signal green #00e676 active states, and Chakra Petch + JetBrains Mono typography.
+                    </p>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <span className="w-4 h-2.5 border border-[#252228]" style={{ backgroundColor: '#040405' }} />
+                      <span className="w-4 h-2.5 border border-[#252228]" style={{ backgroundColor: '#0a0a0d' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#ff1e38' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#00e676' }} />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSetTheme('mono');
+                      showToast('[THEME APPLIED]: Classic Monochrome active.');
+                    }}
+                    className={`p-3.5 text-left cursor-pointer space-y-2 ${
+                      theme === 'mono' ? 'rt-card-accent' : 'rt-card'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase text-[var(--rt-text)]">
+                        CLASSIC MONOCHROME
+                      </span>
+                      {theme === 'mono' && (
+                        <span className="rt-badge-active px-1.5 py-0.5 text-[9px] font-black uppercase">
+                          ACTIVE
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] rt-prose leading-relaxed">
+                      Original pure black (#000000) and stark white (#ffffff) editorial terminal theme with full-width inverted headers.
+                    </p>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <span className="w-4 h-2.5 border border-white/40" style={{ backgroundColor: '#000000' }} />
+                      <span className="w-4 h-2.5 border border-white/40" style={{ backgroundColor: '#525252' }} />
+                      <span className="w-4 h-2.5" style={{ backgroundColor: '#ffffff' }} />
+                    </div>
+                  </button>
+                </div>
+              </div>
+
               {/* Interactive Tutorial Launcher */}
-              <div className="border border-white/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-black">
+              <div className="rt-pane p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs font-bold uppercase block text-white">
+                  <span className="text-xs font-bold uppercase block text-[var(--rt-text)]">
                     INTERACTIVE SYSTEM WALKTHROUGH
                   </span>
-                  <span className="text-[11px] text-white/70">
-                    Take the 4-step tour covering the 3-phase cycle, execution tracking, and Pomodoro timers.
+                  <span className="text-[11px] rt-prose">
+                    Take the tour covering the schedule cycle, execution tracking, and Pomodoro timers.
                   </span>
                 </div>
                 <button
@@ -1464,7 +1550,7 @@ export function SettingsModal({
                     onClose();
                     onOpenTutorial();
                   }}
-                  className="border border-white bg-white text-black hover:bg-white/80 px-4 py-1.5 text-xs font-bold uppercase transition-none cursor-pointer shrink-0"
+                  className="rt-btn-accent px-4 py-1.5 text-xs font-bold uppercase cursor-pointer shrink-0"
                 >
                   [LAUNCH WALKTHROUGH]
                 </button>

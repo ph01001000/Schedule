@@ -1,5 +1,58 @@
 @import "tailwindcss";
 
+:root,
+html[data-theme="cyber"] {
+  --rt-bg: #040405;
+  --rt-pane: #0d0d12;
+  --rt-recess: #07070a;
+  --rt-border: #28252d;
+  --rt-border-strong: #3e3946;
+  --rt-hover-border: #ffffff;
+  --rt-text: #f3f3f5;
+  --rt-muted: #a8a3b0;
+  --rt-accent: #ff1e38;
+  --rt-accent-hover: #ff3b52;
+  --rt-accent-dim: rgba(255, 30, 56, 0.14);
+  --rt-accent-fg: #ffffff;
+  --rt-active: #00e676;
+  --rt-active-dim: rgba(0, 230, 118, 0.12);
+  --rt-active-border: rgba(0, 230, 118, 0.45);
+  --rt-active-fg: #040405;
+  --rt-warn: #ffb300;
+  --rt-warn-dim: rgba(255, 179, 0, 0.12);
+  --rt-warn-border: rgba(255, 179, 0, 0.45);
+  --rt-warn-fg: #040405;
+  --rt-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --rt-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rt-display: "Chakra Petch", "JetBrains Mono", monospace;
+}
+
+html[data-theme="mono"] {
+  --rt-bg: #000000;
+  --rt-pane: #000000;
+  --rt-recess: #0a0a0a;
+  --rt-border: rgba(255, 255, 255, 0.32);
+  --rt-border-strong: #ffffff;
+  --rt-hover-border: #ffffff;
+  --rt-text: #ffffff;
+  --rt-muted: rgba(255, 255, 255, 0.68);
+  --rt-accent: #ffffff;
+  --rt-accent-hover: #e5e5e5;
+  --rt-accent-dim: rgba(255, 255, 255, 0.12);
+  --rt-accent-fg: #000000;
+  --rt-active: #ffffff;
+  --rt-active-dim: rgba(255, 255, 255, 0.12);
+  --rt-active-border: #ffffff;
+  --rt-active-fg: #000000;
+  --rt-warn: #ffffff;
+  --rt-warn-dim: rgba(255, 255, 255, 0.12);
+  --rt-warn-border: rgba(255, 255, 255, 0.75);
+  --rt-warn-fg: #000000;
+  --rt-sans: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --rt-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --rt-display: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
 @layer base {
   *, ::before, ::after {
     border-radius: 0px !important;
@@ -9,27 +62,541 @@
   }
 
   html, body {
-    background-color: #000000;
-    color: #e5e5e5;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    background-color: var(--rt-bg);
+    color: var(--rt-text);
+    font-family: var(--rt-mono);
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Custom scrollbar in monochrome */
+  ::selection {
+    background-color: var(--rt-accent);
+    color: var(--rt-accent-fg);
+  }
+
+  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #000000;
-    border: 1px solid #262626;
+    background: var(--rt-bg);
+    border: 1px solid var(--rt-border);
   }
   ::-webkit-scrollbar-thumb {
-    background: #525252;
+    background: var(--rt-border-strong);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #a3a3a3;
+    background: var(--rt-muted);
   }
+}
+
+@layer components {
+  /* Root App Canvas */
+  .rt-shell {
+    background-color: var(--rt-bg);
+    color: var(--rt-text);
+    font-family: var(--rt-mono);
+  }
+
+  /* Brand Display Wordmark (Chakra Petch in Cyber, Mono in Classic) */
+  .rt-brand {
+    font-family: var(--rt-display);
+    letter-spacing: 0.05em;
+  }
+
+  .rt-brand-badge {
+    background-color: var(--rt-text);
+    color: var(--rt-bg);
+    padding: 0.02rem 0.36rem;
+    line-height: 1.15;
+  }
+
+  /* Human-Readable Task/Habit/Todo Title (Plus Jakarta Sans in Cyber, Mono in Classic) */
+  .rt-title {
+    font-family: var(--rt-sans);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--rt-text);
+  }
+
+  /* Readable Body Prose (Sans in Cyber, Mono in Classic) */
+  .rt-prose {
+    font-family: var(--rt-sans);
+    color: var(--rt-muted);
+  }
+
+  .rt-muted {
+    color: var(--rt-muted);
+  }
+
+  .rt-text-accent {
+    color: var(--rt-accent);
+  }
+
+  .rt-text-active {
+    color: var(--rt-active);
+  }
+
+  .rt-text-warn {
+    color: var(--rt-warn);
+  }
+
+  /* Topbar Panel with crisp left accent bar (matches attached .topbar) */
+  .rt-topbar {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-border);
+    border-left: 3px solid var(--rt-accent);
+  }
+
+  /* Standard Elevated Pane */
+  .rt-pane {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-border);
+  }
+
+  /* Recessed Surface (Wells, Filters, Sub-blocks, Inputs) */
+  .rt-recess {
+    background-color: var(--rt-recess);
+    border: 1px solid var(--rt-border);
+  }
+
+  /* Interactive Card (Static subtle border, crisp white hover outline like .project-card) */
+  .rt-card {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-border);
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .rt-card:hover {
+    border-color: var(--rt-hover-border);
+  }
+
+  /* Active / In-Progress / Completed Today Card (Green accent in Cyber, White in Mono) */
+  .rt-card-active {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-active-border);
+    transition: border-color 0.14s ease;
+  }
+
+  .rt-card-active:hover {
+    border-color: var(--rt-hover-border);
+  }
+
+  /* Pinned / Accent-Highlighted Card */
+  .rt-card-accent {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-accent);
+    transition: border-color 0.14s ease;
+  }
+
+  .rt-card-accent:hover {
+    border-color: var(--rt-hover-border);
+  }
+
+  /* Warning / Streak / Upcoming Card (Amber in Cyber, White in Mono) */
+  .rt-card-warn {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-warn-border);
+    transition: border-color 0.14s ease;
+  }
+
+  .rt-card-warn:hover {
+    border-color: var(--rt-hover-border);
+  }
+
+  /* 3px Crisp Left Status Rails */
+  .rt-rail-active {
+    border-left: 3px solid var(--rt-active);
+  }
+  .rt-rail-active:hover {
+    border-left-color: var(--rt-active);
+  }
+
+  .rt-rail-accent {
+    border-left: 3px solid var(--rt-accent);
+  }
+  .rt-rail-accent:hover {
+    border-left-color: var(--rt-accent);
+  }
+
+  .rt-rail-warn {
+    border-left: 3px solid var(--rt-warn);
+  }
+  .rt-rail-warn:hover {
+    border-left-color: var(--rt-warn);
+  }
+
+  .rt-rail-muted {
+    border-left: 3px solid var(--rt-border-strong);
+  }
+
+  /* Section Header Bar inside Panes */
+  .rt-sec-head {
+    background-color: var(--rt-recess);
+    border-bottom: 1px solid var(--rt-border);
+    color: var(--rt-accent);
+    font-family: var(--rt-mono);
+    letter-spacing: 0.06em;
+  }
+
+  html[data-theme="mono"] .rt-sec-head {
+    background-color: #ffffff;
+    border-bottom: 1px solid #ffffff;
+    color: #000000;
+  }
+
+  .rt-sec-head-sub {
+    color: var(--rt-muted);
+  }
+
+  html[data-theme="mono"] .rt-sec-head-sub {
+    color: rgba(0, 0, 0, 0.72);
+  }
+
+  .rt-sec-dot {
+    background-color: var(--rt-accent);
+  }
+
+  html[data-theme="mono"] .rt-sec-dot {
+    background-color: #000000;
+  }
+
+  /* Active (Green) Section Header */
+  .rt-sec-head-active {
+    background-color: var(--rt-active-dim);
+    border-bottom: 1px solid var(--rt-active-border);
+    color: var(--rt-active);
+    font-family: var(--rt-mono);
+    letter-spacing: 0.06em;
+  }
+
+  html[data-theme="mono"] .rt-sec-head-active {
+    background-color: #ffffff;
+    border-bottom: 1px solid #ffffff;
+    color: #000000;
+  }
+
+  /* Warning / Upcoming (Amber) Section Header */
+  .rt-sec-head-warn {
+    background-color: var(--rt-warn-dim);
+    border-bottom: 1px solid var(--rt-warn-border);
+    color: var(--rt-warn);
+    font-family: var(--rt-mono);
+    letter-spacing: 0.06em;
+  }
+
+  html[data-theme="mono"] .rt-sec-head-warn {
+    background-color: #ffffff;
+    border-bottom: 1px solid #ffffff;
+    color: #000000;
+  }
+
+  /* Horizontal Rule Section Divider (matches .sec-divider) */
+  .rt-sec-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--rt-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--rt-accent);
+  }
+
+  .rt-sec-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rt-border);
+  }
+
+  /* Connected Spec-Row Metric Grid (matches .spec-row) */
+  .rt-spec-row {
+    border: 1px solid var(--rt-border);
+    background-color: var(--rt-recess);
+  }
+
+  .rt-spec-cell {
+    padding: 0.65rem 0.85rem;
+  }
+
+  /* Dashed internal separator (matches .tags border-top) */
+  .rt-dashed-t {
+    border-top: 1px dashed var(--rt-border);
+  }
+
+  .rt-dashed-b {
+    border-bottom: 1px dashed var(--rt-border);
+  }
+
+  /* Keycap <kbd> styling (matches attached kbd) */
+  .rt-kbd {
+    font-family: var(--rt-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 0.06rem 0.3rem;
+    border: 1px solid var(--rt-border-strong);
+    background-color: var(--rt-bg);
+    color: var(--rt-text);
+    line-height: 1.1;
+  }
+
+  /* Navigation Tab Buttons */
+  .rt-nav-tab {
+    background-color: var(--rt-recess);
+    border: 1px solid var(--rt-border);
+    color: var(--rt-muted);
+    transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .rt-nav-tab:hover {
+    border-color: var(--rt-hover-border);
+    color: var(--rt-text);
+  }
+
+  .rt-nav-tab:hover .rt-kbd {
+    border-color: var(--rt-hover-border);
+  }
+
+  .rt-nav-tab-active {
+    background-color: var(--rt-accent-dim);
+    border: 1px solid var(--rt-accent);
+    color: var(--rt-text);
+  }
+
+  .rt-nav-tab-active .rt-kbd {
+    background-color: var(--rt-accent);
+    border-color: var(--rt-accent);
+    color: var(--rt-accent-fg);
+  }
+
+  html[data-theme="mono"] .rt-nav-tab-active {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+  }
+
+  html[data-theme="mono"] .rt-nav-tab-active .rt-kbd {
+    background-color: #000000;
+    border-color: #000000;
+    color: #ffffff;
+  }
+
+  /* Primary Crimson CTA Button (matches .btn-red) */
+  .rt-btn-primary {
+    background-color: var(--rt-accent);
+    border: 1px solid var(--rt-accent);
+    color: var(--rt-accent-fg);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .rt-btn-primary:hover:not(:disabled) {
+    background-color: var(--rt-accent-hover);
+    border-color: var(--rt-hover-border);
+    color: var(--rt-accent-fg);
+  }
+
+  /* Tinted Accent Outline Button (matches .src-btn) */
+  .rt-btn-accent {
+    color: var(--rt-accent);
+    border: 1px solid var(--rt-accent);
+    background-color: var(--rt-accent-dim);
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .rt-btn-accent:hover:not(:disabled) {
+    background-color: var(--rt-accent);
+    border-color: var(--rt-hover-border);
+    color: var(--rt-accent-fg);
+  }
+
+  /* Green Active / Done Action Button (matches .src-btn-green) */
+  .rt-btn-active {
+    color: var(--rt-active);
+    border: 1px solid var(--rt-active);
+    background-color: var(--rt-active-dim);
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .rt-btn-active:hover:not(:disabled) {
+    background-color: var(--rt-active);
+    border-color: var(--rt-hover-border);
+    color: var(--rt-active-fg);
+  }
+
+  /* Solid Green Badge/Button */
+  .rt-badge-active {
+    background-color: var(--rt-active);
+    border: 1px solid var(--rt-active);
+    color: var(--rt-active-fg);
+  }
+
+  /* Amber Warning / Streak / Upcoming Outline Button */
+  .rt-btn-warn {
+    color: var(--rt-warn);
+    border: 1px solid var(--rt-warn-border);
+    background-color: var(--rt-warn-dim);
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .rt-btn-warn:hover:not(:disabled) {
+    background-color: var(--rt-warn);
+    border-color: var(--rt-hover-border);
+    color: var(--rt-warn-fg);
+  }
+
+  /* Solid Amber Badge */
+  .rt-badge-warn {
+    background-color: var(--rt-warn);
+    border: 1px solid var(--rt-warn);
+    color: var(--rt-warn-fg);
+  }
+
+  /* Subtle Recessed Control Button */
+  .rt-btn-subtle {
+    background-color: var(--rt-recess);
+    border: 1px solid var(--rt-border);
+    color: var(--rt-muted);
+    transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .rt-btn-subtle:hover:not(:disabled) {
+    border-color: var(--rt-hover-border);
+    color: var(--rt-text);
+  }
+
+  /* Low-noise Ghost Utility Button for Secondary Row Controls */
+  .rt-btn-ghost {
+    background-color: transparent;
+    border: 1px solid var(--rt-border);
+    color: var(--rt-muted);
+    transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .rt-btn-ghost:hover:not(:disabled) {
+    background-color: var(--rt-recess);
+    border-color: var(--rt-hover-border);
+    color: var(--rt-text);
+  }
+
+  /* Quiet Secondary Actions Cluster (dims on desktop until parent .group is hovered/focused) */
+  .rt-actions-quiet {
+    opacity: 0.88;
+    transition: opacity 0.14s ease;
+  }
+
+  @media (hover: hover) {
+    .rt-actions-quiet {
+      opacity: 0.45;
+    }
+    .group:hover .rt-actions-quiet,
+    .group:focus-within .rt-actions-quiet,
+    .rt-actions-quiet:hover,
+    .rt-actions-quiet:focus-within {
+      opacity: 1;
+    }
+  }
+
+  /* 2px Hairline HUD Progress Bars */
+  .rt-hud-bar {
+    height: 2px;
+    width: 100%;
+    background-color: var(--rt-border);
+    overflow: hidden;
+  }
+
+  .rt-hud-bar-fill {
+    height: 100%;
+    background-color: var(--rt-active);
+    transition: width 0.25s ease;
+  }
+
+  .rt-hud-bar-fill-accent {
+    height: 100%;
+    background-color: var(--rt-accent);
+    transition: width 0.25s ease;
+  }
+
+  .rt-hud-bar-fill-warn {
+    height: 100%;
+    background-color: var(--rt-warn);
+    transition: width 0.25s ease;
+  }
+
+  /* Category / Metadata Tag */
+  .rt-tag {
+    background-color: var(--rt-recess);
+    border: 1px solid var(--rt-border);
+    color: var(--rt-muted);
+  }
+
+  /* Toast Banner */
+  .rt-toast {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-accent);
+    border-left: 3px solid var(--rt-accent);
+    color: var(--rt-text);
+  }
+
+  html[data-theme="mono"] .rt-toast {
+    background-color: #ffffff;
+    border: 2px solid #ffffff;
+    color: #000000;
+  }
+
+  /* Inputs & Selects */
+  .rt-input {
+    background-color: var(--rt-recess);
+    border: 1px solid var(--rt-border-strong);
+    color: var(--rt-text);
+    transition: border-color 0.12s ease;
+  }
+
+  .rt-input::placeholder {
+    color: var(--rt-muted);
+    opacity: 0.7;
+  }
+
+  .rt-input:focus {
+    border-color: var(--rt-hover-border);
+    outline: none;
+  }
+
+  /* Modal Frame */
+  .rt-modal {
+    background-color: var(--rt-pane);
+    border: 1px solid var(--rt-border-strong);
+    color: var(--rt-text);
+  }
+
+  html[data-theme="mono"] .rt-modal {
+    border: 2px solid #ffffff;
+  }
+}
+
+/* Gentle, contrast-safe surface alignment for legacy monochrome Tailwind classes in Cyber mode */
+html[data-theme="cyber"] .bg-black {
+  background-color: var(--rt-pane);
+}
+
+html[data-theme="cyber"] .bg-black\/85 {
+  background-color: rgba(4, 4, 5, 0.88);
+}
+
+html[data-theme="cyber"] .border-white\/20,
+html[data-theme="cyber"] .border-white\/30,
+html[data-theme="cyber"] .border-white\/40 {
+  border-color: var(--rt-border);
+}
+
+html[data-theme="cyber"] .border-white\/50,
+html[data-theme="cyber"] .border-white\/60 {
+  border-color: var(--rt-border-strong);
+}
+
+html[data-theme="cyber"] .divide-white\/20 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--rt-border);
 }

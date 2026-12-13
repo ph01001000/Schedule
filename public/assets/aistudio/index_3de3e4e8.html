@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ph01001000 // Systems, GPU Computing &amp; Networking</title>
+  <meta name="description" content="Bare-metal systems, CUDA C++, networking, self-hosted Linux infrastructure, and Unreal Engine portfolio." />
+  <link rel="stylesheet" href="style.css" />
+  <meta name="theme-color" content="#040405" />
+  <meta property="og:title" content="ph01001000 // Systems, GPU Computing &amp; Networking" />
+  <meta property="og:description" content="Bare-metal systems, CUDA C++, Go networking, self-hosted Linux homelab, and Unreal Engine portfolio." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ph01001000.github.io/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23040405'/%3E%3Crect width='32' height='32' fill='none' stroke='%23252228' stroke-width='2'/%3E%3Crect x='0' y='0' width='4' height='32' fill='%23ff1e38'/%3E%3Ctext x='18' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23f3f3f5'%3E01%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="frame">
+
+    <!-- STICKY LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <fieldset class="box">
+        <legend>[0: WHOAMI]</legend>
+        <h1 class="id-name">PH<span class="id-num">01</span></h1>
+        <p class="id-bio">
+          CS undergrad building bare-metal C++/CUDA projects, custom network protocols, and self-hosted Linux systems.
+        </p>
+      </fieldset>
+
+       <fieldset class="box">
+        <legend>[1: ABOUT]</legend>
+        <p class="id-bio">
+          I like computers. Linux enthusiast, into systems engineering, and always curious about how networks and low-level software actually work. Interested in high-performance computing and concurrent systems.
+        </p>
+      </fieldset>
+
+      <fieldset class="box">
+        <legend>[2: JUMP / KEYS]</legend>
+        <nav class="jump-nav" aria-label="Section navigation">
+          <a href="#projects"><span>PROJECTS</span><kbd>1</kbd></a>
+          <a href="#skills"><span>SKILLS</span><kbd>2</kbd></a>
+          <a href="#experience"><span>EXPERIENCE</span><kbd>3</kbd></a>
+          <a href="#homelab"><span>HOMELAB</span><kbd>4</kbd></a>
+          <a href="#interests"><span>INTERESTS</span><kbd>5</kbd></a>
+        </nav>
+      </fieldset>
+
+      <fieldset class="box">
+        <legend>[3: LINKS]</legend>
+        <div class="plain-links">
+          <a href="https://github.com/ph01001000" target="_blank" rel="noopener">github.com/ph01001000</a>
+          <div class="email-line">
+            <a href="mailto:ph01001000@gmail.com" id="email-text">ph01001000@gmail.com</a>
+            <button type="button" id="copy-email" class="copy-btn" aria-label="Copy email">COPY</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="rail-foot">
+        <a id="link-github" class="btn btn-red" href="https://github.com/ph01001000" target="_blank" rel="noopener">
+          GITHUB <kbd>G</kbd>
+        </a>
+        <a id="link-email" class="btn" href="mailto:ph01001000@gmail.com">
+          EMAIL <kbd>E</kbd>
+        </a>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <main class="workspace">
+
+      <!-- STICKY TOPBAR -->
+      <div class="topbar-wrap">
+        <div class="topbar" role="toolbar" aria-label="Quick navigation and keyboard shortcuts">
+          <span class="topbar-id"><strong>SHORTCUTS</strong> // <span id="focus-status">READY</span></span>
+          <div class="topbar-keys">
+            <a href="#projects" title="Projects (1)"><kbd>1</kbd>PRJ</a>
+            <a href="#skills" title="Skills (2)"><kbd>2</kbd>SKL</a>
+            <a href="#experience" title="Experience (3)"><kbd>3</kbd>EXP</a>
+            <a href="#homelab" title="Homelab (4)"><kbd>4</kbd>LAB</a>
+            <a href="#interests" title="Interests (5)"><kbd>5</kbd>INT</a>
+            <span class="sep">|</span>
+            <button type="button" data-action="down" title="Next project (K)"><kbd>K</kbd>DN</button>
+            <button type="button" data-action="up" title="Previous project (J)"><kbd>J</kbd>UP</button>
+            <button type="button" data-action="open" title="Open focused repo (O)"><kbd>O</kbd>OPEN</button>
+            <button type="button" data-action="top" title="Scroll to top (T)"><kbd>T</kbd>TOP</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. PROJECTS -->
+      <section id="projects" class="group">
+        <div class="sec-divider">
+          <span>[PROJECTS]</span>
+          <span class="sec-count">04 BUILDS</span>
+        </div>
+        <!-- 01. desk_ai -->
+        <fieldset class="box project-card">
+          <legend>[BUILD 01 // NETWORKED SYSTEMS]</legend>
+          <div class="p-head">
+            <h2><a href="https://github.com/ph01001000/deskai_server" target="_blank" rel="noopener">desk_ai</a></h2>
+            <a class="src-btn" href="https://github.com/ph01001000/deskai_server" target="_blank" rel="noopener">SOURCE -&gt;</a>
+          </div>
+          <p class="p-summary">
+            Networked ESP32 voice companion and concurrent Go server streaming real-time audio over a custom 9-byte binary UDP protocol.
+          </p>
+          <div class="spec-row">
+            <div class="spec-cell"><span>WIRE FORMAT</span><strong>9B UDP (&lt;1472B MTU)</strong></div>
+            <div class="spec-cell"><span>AUDIO STREAM</span><strong>16 kHz IN / 24 kHz OUT</strong></div>
+            <div class="spec-cell"><span>FIRMWARE</span><strong>Dual-Core FreeRTOS</strong></div>
+          </div>
+          <ul class="bullets">
+            <li>Go server streams 16 kHz audio over raw UDP with buffer reuse via <code>sync.Pool</code>, silence detection, and half-duplex turn-taking so slow responses never block incoming packets.</li>
+            <li>Swappable Go interfaces for STT/TTS (Gemini, Groq, or local whisper.cpp and Piper), paired with a Go mic simulator for testing without hardware.</li>
+            <li>Dual-core C/C++ ESP32 firmware: one core handles Wi-Fi and the INMP441 mic, while the other drives 24 kHz playback through a MAX98357A amp via a 32 KB ring buffer alongside a 0.96" OLED display.</li>
+          </ul>
+
+          <!-- Strip EXIF first: ffmpeg -i raw.jpg -map_metadata -1 assets/deskai.webp -->
+          <!--
+          <figure class="media-box">
+            <img src="assets/deskai.webp" alt="desk_ai ESP32 hardware build" loading="lazy" />
+            <figcaption>ESP32-WROOM CLIENT // INMP441 + MAX98357A + 0.96" OLED</figcaption>
+          </figure>
+          -->
+
+          <div class="tags">
+            <span>Go</span><span>C/C++</span><span>UDP</span><span>FreeRTOS</span><span>ESP32</span>
+          </div>
+        </fieldset>
+
+        <!-- 02. cuda_inference_engine (ACTIVE / GREEN) -->
+        <fieldset class="box project-card active-build">
+          <legend>[BUILD 02 // ACTIVE - IN PROGRESS]</legend>
+          <div class="p-head">
+            <h2>
+              <a href="https://github.com/ph01001000/cuda_inference_engine" target="_blank" rel="noopener">cuda_inference_engine</a>
+            </h2>
+            <a class="src-btn src-btn-green" href="https://github.com/ph01001000/cuda_inference_engine" target="_blank" rel="noopener">REPO -&gt;</a>
+          </div>
+          <p class="p-summary">
+            Zero-dependency C++ and CUDA LLM inference engine built from scratch for consumer GPU hardware.
+          </p>
+          <div class="spec-row">
+            <div class="spec-cell"><span>TARGET</span><strong>RTX 2050 (sm_86)</strong></div>
+            <div class="spec-cell"><span>CONSTRAINT</span><strong>4 GB VRAM</strong></div>
+            <div class="spec-cell"><span>STACK</span><strong>Zero-Dep C++ / CUDA</strong></div>
+          </div>
+          <ul class="bullets">
+            <li>Custom CUDA C++ matrix and attention kernels written directly around a 4 GB VRAM ceiling without external ML frameworks.</li>
+            <li>Direct host-to-device memory management and raw tensor buffers in C++ to keep runtime overhead predictable.</li>
+          </ul>
+          <div class="tags">
+            <span>CUDA C++</span><span>C++</span><span>sm_86</span><span>Linux</span>
+          </div>
+        </fieldset>
+
+        <!-- 03. server-client -->
+        <fieldset class="box project-card">
+          <legend>[BUILD 03 // NETWORKING]</legend>
+          <div class="p-head">
+            <h2>
+              <a href="https://github.com/ph01001000/server-client" target="_blank" rel="noopener">server-client</a>
+            </h2>
+            <a class="src-btn" href="https://github.com/ph01001000/server-client" target="_blank" rel="noopener">SOURCE -&gt;</a>
+          </div>
+          <p class="p-summary">
+            1-to-1 WebSocket relay server and non-blocking TLS terminal client built on Go goroutines and in-memory channels.
+          </p>
+          <ul class="bullets">
+            <li>Upgrades HTTP connections to WebSockets and bridges client pairs over in-memory channels, splitting reads and writes into independent goroutines per connection to prevent concurrent write collisions.</li>
+            <li>Uses ping/pong heartbeats and read deadlines to catch dropped connections early and clean up idle goroutines.</li>
+            <li>Lightweight CLI client handles non-blocking <code>stdin</code> input and streaming output over TLS.</li>
+          </ul>
+          <div class="tags">
+            <span>Go</span><span>WebSockets</span><span>Goroutines</span><span>TLS</span><span>Sockets</span>
+          </div>
+        </fieldset>
+
+        <!-- 04. Third-Person Shooter (UE5 Personal Project) -->
+        <fieldset class="box project-card">
+          <legend>[BUILD 04 // UNREAL ENGINE 5]</legend>
+          <div class="p-head">
+            <h2>third-person-shooter</h2>
+            <span class="status-pill">UE5 // TPS</span>
+          </div>
+          <p class="p-summary">
+            Personal third-person shooter project built in Unreal Engine 5 focusing on fluid locomotion, combat mechanics, and enemy AI.
+          </p>
+
+          <!-- Upload as Unlisted on a handle-named channel, then uncomment iframe and remove placeholder -->
+          <!-- <div class="video-slot">
+            <span>[ UNLISTED YOUTUBE DEMO EMBED SLOT (16:9) ]</span>
+          </div> -->
+          <!--
+          <div class="video-wrap">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/YOUR_VIDEO_ID?rel=0"
+              title="UE5 Third-Person Shooter Gameplay Demo"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+          -->
+
+          <!-- Optional screenshots (strip EXIF first) -->
+          <!--
+          <div class="shot-grid">
+            <img src="assets/tps-shot-1.webp" alt="Third-person shooter combat screenshot" loading="lazy" />
+            <img src="assets/tps-shot-2.webp" alt="Enemy AI encounter screenshot" loading="lazy" />
+          </div>
+          -->
+
+          <ul class="bullets">
+            <li>Implemented custom weapon handling, hitscan and projectile logic, and a parkour movement system integrated with Advanced Locomotion System (ALSv4).</li>
+            <li>Built enemy AI using UE5 Behavior Trees and Blackboards for cover, spatial awareness, and combat reaction loops.</li>
+          </ul>
+          <div class="tags">
+            <span>Unreal Engine 5</span><span>Blueprints</span><span>ALSv4</span><span>AI Behavior Trees</span><span>TPS</span>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- 2. SKILLS -->
+      <fieldset id="skills" class="box">
+        <legend>[SKILLS // STACK]</legend>
+        <table class="stack-table">
+          <tr>
+            <th>LANGUAGES</th>
+            <td>Go, C, C++, CUDA C++, Python, Java, Bash, SQL</td>
+          </tr>
+          <tr>
+            <th>SYSTEMS &amp; NET</th>
+            <td>Linux, FreeRTOS, Raw Sockets, UDP, WebSockets, REST APIs, TLS</td>
+          </tr>
+          <tr>
+            <th>INFRA &amp; CLOUD</th>
+            <td>Arch Linux (Hyprland), Debian, Docker Compose, Tailscale, AWS, Git</td>
+          </tr>
+          <tr>
+            <th>GAME DEV</th>
+            <td>Unreal Engine 5, Blueprints, ALSv4, AI Behavior Trees</td>
+          </tr>
+        </table>
+      </fieldset>
+
+      <!-- 3. EXPERIENCE + COMPACT SEPARATE EDUCATION -->
+      <section id="experience" class="exp-stack">
+        <fieldset class="box">
+          <legend>[EXPERIENCE // WORK]</legend>
+          <div class="log-list">
+            <div class="log-entry">
+              <span class="log-date">2026 - PRESENT</span>
+              <div>
+                <strong>Unreal Engine Intern (Unpaid, University)</strong>
+                <p>Building interactive 3D and VR projects for the university in Unreal Engine 5, including virtual campus tours and guided environments.</p>
+              </div>
+            </div>
+            <div class="log-entry">
+              <span class="log-date">2020 - 2022</span>
+              <div>
+                <strong>Freelance Game Developer (UE Blueprints)</strong>
+                <p>Two years as a freelance Unreal Engine Blueprint programmer.</p>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- SMALL SEPARATE EDUCATION BOX -->
+        <fieldset class="box edu-compact">
+          <legend>[EDUCATION]</legend>
+          <div class="edu-row">
+            <span class="log-date">2024 - 2028</span>
+            <div>
+              <strong>B.Tech Computer Science &amp; Engineering (AI &amp; ML)</strong>
+              <p>DSA, DAA, Operating Systems, Computer Networks, Theory of Computation, Artificial Intelligence.</p>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- 4. HOMELAB -->
+      <fieldset id="homelab" class="box">
+        <legend>[INFRA // IMMORTAL HOMELAB]</legend>
+        <div class="log-list">
+          <div class="log-entry">
+            <span class="log-date">HOST NODE</span>
+            <div>
+              <strong>immortal (Headless Debian)</strong>
+              <p>Always-on bare-metal home server repurposed from screenless laptop hardware, managed via SSH and Bash scripts over a private Tailscale mesh with zero exposed local ports.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <span class="log-date">CONTAINERS</span>
+            <div>
+              <strong>Docker Compose Stack</strong>
+              <p>Self-hosted media and lossless FLAC streaming (Jellyfin, Navidrome) alongside automated media pipelines.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <span class="log-date">NATIVE / EDGE</span>
+            <div>
+              <strong>DeskAI Server &amp; Connected Devices</strong>
+              <p>Runs the Go backend for DeskAI directly on the host alongside custom UDP/LAN services for ESP32 and Raspberry Pi devices, plus hands-on Linux server hosting on AWS.</p>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 5. INTERESTS -->
+      <fieldset id="interests" class="box">
+        <legend>[INTERESTS // SYSTEMS &amp; OFF-CLOCK]</legend>
+        <div class="interest-grid">
+          <div class="interest-cell">
+            <strong>SYSTEMS &amp; HPC</strong>
+            <p>Bare-metal C/C++, CUDA GPU computing, memory layout, and understanding how software maps directly to hardware.</p>
+          </div>
+          <div class="interest-cell">
+            <strong>ARCH LINUX RICING</strong>
+            <p>Wayland tiling desktops on Arch Linux with Hyprland, custom dotfiles, and fast terminal-first workflows.</p>
+          </div>
+          <div class="interest-cell">
+            <strong>NETWORKING &amp; INFRA</strong>
+            <p>Socket programming, custom binary protocols, self-hosted Debian servers, AWS hosting, and OSINT tooling.</p>
+          </div>
+          <div class="interest-cell">
+            <strong>GUITAR &amp; MUSIC</strong>
+            <p>Playing heavy metal and hard rock riffs on electric guitar; wired analog IEMs, EasyEffects tuning, and lossless FLAC libraries.</p>
+          </div>
+          <div class="interest-cell">
+            <strong>COGNITION &amp; TRAINING</strong>
+            <p>Applied cognitive neuroscience, circadian biology, and disciplined early-morning strength conditioning.</p>
+          </div>
+          <div class="interest-cell">
+            <strong>GAMING &amp; READING</strong>
+            <p>Cyberpunk 2077, classic shooters, local couch co-op sessions, and literary fiction / thrillers.</p>
+          </div>
+        </div>
+      </fieldset>
+    </main>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS (K = DOWN, J = UP, CLICK BLANK = CLEAR) -->
+  <script>
+    
+    (function () {
+      const cards = Array.from(document.querySelectorAll(".project-card"));
+      const focusStatus = document.getElementById("focus-status");
+      let idx = -1;
+
+      function updateStatus() {
+        if (!focusStatus) return;
+        if (idx < 0) {
+          focusStatus.textContent = "READY";
+          return;
+        }
+        const title = cards[idx].querySelector("h2");
+        focusStatus.textContent = "FOCUS: " + (title ? title.textContent.trim() : "BUILD " + (idx + 1));
+      }
+
+      function clearFocus() {
+        cards.forEach(function (c) { c.classList.remove("is-focused"); });
+        idx = -1;
+        updateStatus();
+      }
+
+      function focusCard(next) {
+        if (!cards.length) return;
+        cards.forEach(function (c) { c.classList.remove("is-focused"); });
+        idx = (next + cards.length) % cards.length;
+        cards[idx].classList.add("is-focused");
+        cards[idx].scrollIntoView({ behavior: "smooth", block: "center" });
+        updateStatus();
+      }
+
+      function openFocusedRepo() {
+        if (idx < 0) return;
+        const link = cards[idx].querySelector(".src-btn[href]");
+        if (link) window.open(link.href, "_blank", "noopener");
+      }
+
+      // Copy email button
+      const copyBtn = document.getElementById("copy-email");
+      const emailText = document.getElementById("email-text");
+      if (copyBtn && emailText) {
+        copyBtn.addEventListener("click", function () {
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(emailText.textContent.trim()).then(function () {
+            copyBtn.textContent = "OK";
+            setTimeout(function () { copyBtn.textContent = "COPY"; }, 1200);
+          });
+        });
+      }
+
+      // Clickable buttons on sticky topbar
+      document.querySelectorAll(".topbar-keys button[data-action]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const action = btn.getAttribute("data-action");
+          if (action === "down") focusCard(idx + 1);
+          else if (action === "up") focusCard(idx <= 0 ? cards.length - 1 : idx - 1);
+          else if (action === "open") openFocusedRepo();
+          else if (action === "top") {
+            clearFocus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      });
+
+      document.querySelectorAll(".jump-nav a, .topbar-keys a").forEach(function (a) {
+        a.addEventListener("click", clearFocus);
+        });
+
+      // Click anywhere blank clears the keyboard selection
+      document.addEventListener("click", function (e) {
+        if (idx === -1) return;
+        if (!e.target.closest("a, button, iframe")) {
+          clearFocus();
+        }
+      });
+
+      // Keyboard listener
+      document.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+
+        const key = e.key.toLowerCase();
+        const sections = {
+          "1": "#projects",
+          "2": "#skills",
+          "3": "#experience",
+          "4": "#homelab",
+          "5": "#interests"
+        };
+
+        if (key === "k") {
+          focusCard(idx + 1);
+        } else if (key === "j") {
+          focusCard(idx <= 0 ? cards.length - 1 : idx - 1);
+        } else if (key === "o" || (key === "enter" && tag !== "a" && tag !== "button")) {
+          if (idx >= 0) {
+            e.preventDefault();
+            openFocusedRepo();
+          }
+        } else if (key === "escape") {
+          clearFocus();
+        } else if (sections[key]) {
+          clearFocus();
+          const el = document.querySelector(sections[key]);
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        } else if (key === "t") {
+          clearFocus();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (key === "g") {
+          const gh = document.getElementById("link-github");
+          if (gh) window.open(gh.href, "_blank", "noopener");
+        } else if (key === "e") {
+          const em = document.getElementById("link-email");
+          if (em) window.location.href = em.href;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

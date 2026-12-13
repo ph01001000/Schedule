@@ -170,226 +170,228 @@ export function SyncChoiceModal({
   return (
     <div
       id="sync-choice-modal"
-      className="fixed inset-0 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-mono text-white selection:bg-white selection:text-black animate-in fade-in duration-150"
+      className="fixed inset-0 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-mono text-[var(--rt-text)]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-black border-2 border-white p-5 md:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-lg rt-modal max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/20 pb-3">
+        <div className="rt-sec-head px-5 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-white" />
-            <h2 className="text-sm md:text-base font-bold uppercase tracking-wider">
+            <span className="inline-block w-2.5 h-2.5 rt-sec-dot" />
+            <h2 className="text-xs md:text-sm font-bold uppercase tracking-wider">
               GOOGLE_DRIVE_SYNC_DISPATCH
             </h2>
           </div>
           <button
             onClick={onClose}
             disabled={isBusy}
-            className="border border-white/40 hover:border-white text-xs px-2 py-0.5 cursor-pointer disabled:opacity-50"
+            className="rt-btn-subtle text-[10px] px-2 py-0.5 font-bold cursor-pointer disabled:opacity-50"
           >
             [ESC]
           </button>
         </div>
 
-        {/* Feedback Alert */}
-        {feedback && (
-          <div className="border border-white bg-white text-black p-2 text-xs font-bold text-center">
-            {feedback}
-          </div>
-        )}
-
-        {/* Webhook URL Configuration Card */}
-        <div className="border border-white/30 bg-white/5 p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className={`inline-block w-2 h-2 ${hasConfiguredUrl ? 'bg-white' : 'border border-white animate-pulse'}`} />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
-                {hasConfiguredUrl ? 'GOOGLE DRIVE WEBHOOK: CONNECTED' : 'DRIVE WEBHOOK: SETUP REQUIRED (PASTE ONCE)'}
-              </span>
+        <div className="p-5 md:p-6 space-y-4">
+          {/* Feedback Alert */}
+          {feedback && (
+            <div className="rt-toast p-2 text-xs font-bold text-center">
+              {feedback}
             </div>
-            {hasConfiguredUrl && (
-              <button
-                type="button"
-                onClick={() => setIsEditingUrl(!isEditingUrl)}
-                className="text-[10px] opacity-70 hover:opacity-100 underline uppercase cursor-pointer"
-              >
-                {isEditingUrl ? '[HIDE CONFIG]' : '[CHANGE LINK]'}
-              </button>
+          )}
+
+          {/* Webhook URL Configuration Card */}
+          <div className="rt-recess p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className={`inline-block w-2 h-2 ${hasConfiguredUrl ? 'bg-[var(--rt-active)]' : 'border border-[var(--rt-accent)] animate-pulse'}`} />
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${hasConfiguredUrl ? 'rt-text-active' : 'rt-text-accent'}`}>
+                  {hasConfiguredUrl ? 'GOOGLE DRIVE WEBHOOK: CONNECTED' : 'DRIVE WEBHOOK: SETUP REQUIRED (PASTE ONCE)'}
+                </span>
+              </div>
+              {hasConfiguredUrl && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditingUrl(!isEditingUrl)}
+                  className="text-[10px] rt-muted hover:text-[var(--rt-text)] underline uppercase cursor-pointer"
+                >
+                  {isEditingUrl ? '[HIDE CONFIG]' : '[CHANGE LINK]'}
+                </button>
+              )}
+            </div>
+
+            {isEditingUrl ? (
+              <form onSubmit={handleSaveUrl} className="space-y-2 pt-1">
+                <div className="text-[10px] rt-prose leading-relaxed">
+                  Paste your Google Apps Script Webhook URL below. It will be saved permanently on this device:
+                </div>
+                <input
+                  type="url"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="w-full rt-input px-2.5 py-1.5 text-xs font-mono"
+                  autoFocus={!hasConfiguredUrl}
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={!urlInput.trim()}
+                    className="flex-1 rt-btn-primary py-1.5 px-3 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+                  >
+                    [SAVE &amp; ACTIVATE ON THIS DEVICE]
+                  </button>
+                  {hasConfiguredUrl && (
+                    <button
+                      type="button"
+                      onClick={handleClearUrl}
+                      className="rt-btn-accent px-2 py-1.5 text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      [REMOVE]
+                    </button>
+                  )}
+                </div>
+              </form>
+            ) : (
+              <div className="text-[10px] rt-muted font-mono truncate">
+                {currentUrl.slice(0, 48)}...
+              </div>
             )}
           </div>
 
-          {isEditingUrl ? (
-            <form onSubmit={handleSaveUrl} className="space-y-2 pt-1">
-              <div className="text-[10px] opacity-70 leading-relaxed">
-                Paste your Google Apps Script Webhook URL below. It will be saved permanently on this device:
+          {/* Sync Code Bar */}
+          <div className="rt-recess p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div className="text-[10px] rt-muted uppercase font-bold tracking-widest">
+                ACTIVE SYNC CODE:
               </div>
-              <input
-                type="url"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://script.google.com/macros/s/.../exec"
-                className="w-full bg-black border border-white px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
-                autoFocus={!hasConfiguredUrl}
-              />
-              <div className="flex items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={!urlInput.trim()}
-                  className="flex-1 border border-white bg-white text-black py-1 px-3 text-xs font-bold uppercase hover:bg-white/90 cursor-pointer disabled:opacity-50"
-                >
-                  [SAVE &amp; ACTIVATE ON THIS DEVICE]
-                </button>
-                {hasConfiguredUrl && (
+              {!isEditingCode ? (
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-lg font-bold tracking-widest text-[var(--rt-text)]">
+                    {syncCode}
+                  </span>
                   <button
                     type="button"
-                    onClick={handleClearUrl}
-                    className="border border-red-500 text-red-300 px-2 py-1 text-[10px] font-bold uppercase hover:bg-red-600 hover:text-white cursor-pointer"
+                    onClick={handleCopyCode}
+                    className="text-[10px] rt-btn-subtle px-1.5 py-0.5 uppercase cursor-pointer"
                   >
-                    [REMOVE]
+                    {copied ? '[COPIED!]' : '[COPY]'}
                   </button>
-                )}
-              </div>
-            </form>
-          ) : (
-            <div className="text-[10px] opacity-60 font-mono truncate">
-              {currentUrl.slice(0, 48)}...
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCodeInput(syncCode);
+                      setIsEditingCode(true);
+                    }}
+                    className="text-[10px] rt-muted hover:text-[var(--rt-text)] underline uppercase cursor-pointer"
+                  >
+                    change code
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSaveCustomCode} className="flex items-center gap-2 mt-1">
+                  <input
+                    type="text"
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                    placeholder="ROUT-XXXX"
+                    className="rt-input px-2 py-0.5 text-xs uppercase font-bold w-28"
+                    autoFocus
+                  />
+                  <button
+                    type="submit"
+                    className="rt-btn-primary px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                  >
+                    SAVE
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingCode(false)}
+                    className="text-[10px] rt-muted hover:text-[var(--rt-text)] uppercase cursor-pointer"
+                  >
+                    CANCEL
+                  </button>
+                </form>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Sync Code Bar */}
-        <div className="border border-white/30 bg-white/5 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div className="text-[10px] opacity-60 uppercase font-bold tracking-widest">
-              ACTIVE SYNC CODE:
-            </div>
-            {!isEditingCode ? (
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-lg font-black tracking-widest text-white">
-                  {syncCode}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  className="text-[10px] border border-white/40 px-1.5 py-0.5 hover:bg-white hover:text-black uppercase cursor-pointer"
-                >
-                  {copied ? '[COPIED!]' : '[COPY]'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCodeInput(syncCode);
-                    setIsEditingCode(true);
-                  }}
-                  className="text-[10px] opacity-60 hover:opacity-100 underline uppercase cursor-pointer"
-                >
-                  change code
-                </button>
+            {lastSyncTime && (
+              <div className="text-[10px] rt-muted font-mono sm:text-right">
+                LAST SYNC: {new Date(lastSyncTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </div>
-            ) : (
-              <form onSubmit={handleSaveCustomCode} className="flex items-center gap-2 mt-1">
-                <input
-                  type="text"
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                  placeholder="ROUT-XXXX"
-                  className="bg-black border border-white px-2 py-0.5 text-xs text-white uppercase font-bold w-28"
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  className="border border-white bg-white text-black px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
-                >
-                  SAVE
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsEditingCode(false)}
-                  className="text-[10px] opacity-60 hover:opacity-100 uppercase cursor-pointer"
-                >
-                  CANCEL
-                </button>
-              </form>
             )}
           </div>
 
-          {lastSyncTime && (
-            <div className="text-[10px] opacity-60 font-mono sm:text-right">
-              LAST SYNC: {new Date(lastSyncTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </div>
-          )}
-        </div>
+          {/* 2 Primary Choices */}
+          <div className="space-y-3 pt-1">
+            {/* Option 1: FETCH FROM CLOUD */}
+            <button
+              onClick={handleFetchClick}
+              disabled={isBusy}
+              className={`w-full rt-card-active p-4 text-left cursor-pointer disabled:opacity-50 group flex items-start gap-3 ${
+                hasConfiguredUrl ? '' : 'opacity-65 hover:opacity-100'
+              }`}
+            >
+              <span className="text-xl font-bold rt-text-active leading-none mt-0.5">
+                ⬇
+              </span>
+              <div className="flex-1 space-y-1">
+                <div className="text-xs md:text-sm font-bold uppercase tracking-wider flex items-center justify-between text-[var(--rt-text)]">
+                  <span>[FETCH FROM CLOUD] (PULL)</span>
+                  <span className="text-[10px] rt-btn-active px-1.5 py-0.5 font-bold">
+                    OPENING APP
+                  </span>
+                </div>
+                <p className="text-[11px] rt-prose leading-relaxed">
+                  Download the latest routine, checkmarks, and time logs from Google Drive onto this device.
+                </p>
+                <div className="text-[10px] rt-muted uppercase tracking-wide">
+                  → Use when you first open this device to get changes made on your other device.
+                </div>
+              </div>
+            </button>
 
-        {/* 2 Primary Choices */}
-        <div className="space-y-3 pt-1">
-          {/* Option 1: FETCH FROM CLOUD */}
-          <button
-            onClick={handleFetchClick}
-            disabled={isBusy}
-            className={`w-full border-2 border-white p-4 text-left cursor-pointer transition-none disabled:opacity-50 group flex items-start gap-3 ${
-              hasConfiguredUrl ? 'bg-black hover:bg-white/15' : 'bg-black opacity-60 hover:opacity-100'
-            }`}
-          >
-            <span className="text-xl font-bold leading-none mt-0.5 group-hover:translate-y-0.5 transition-transform">
-              ⬇
-            </span>
-            <div className="flex-1 space-y-1">
-              <div className="text-xs md:text-sm font-black uppercase tracking-wider flex items-center justify-between">
-                <span>[FETCH FROM CLOUD] (PULL)</span>
-                <span className="text-[10px] border border-white/50 px-1.5 py-0.2 font-normal opacity-80">
-                  OPENING APP
-                </span>
+            {/* Option 2: UPLOAD TO CLOUD */}
+            <button
+              onClick={handleUploadClick}
+              disabled={isBusy}
+              className={`w-full rt-card-accent p-4 text-left cursor-pointer disabled:opacity-50 group flex items-start gap-3 ${
+                hasConfiguredUrl ? '' : 'opacity-65 hover:opacity-100'
+              }`}
+            >
+              <span className="text-xl font-bold rt-text-accent leading-none mt-0.5">
+                ⬆
+              </span>
+              <div className="flex-1 space-y-1">
+                <div className="text-xs md:text-sm font-bold uppercase tracking-wider flex items-center justify-between text-[var(--rt-text)]">
+                  <span>[UPLOAD TO CLOUD] (PUSH)</span>
+                  <span className="text-[10px] rt-btn-primary px-1.5 py-0.5 font-bold">
+                    DONE EDITING
+                  </span>
+                </div>
+                <p className="text-[11px] rt-prose leading-relaxed">
+                  Upload your current routine, checkmarks, and time logs from this device to Google Drive.
+                </p>
+                <div className="text-[10px] rt-muted uppercase tracking-wide">
+                  → Use when you finish making changes on this device to update the cloud.
+                </div>
               </div>
-              <p className="text-[11px] opacity-70 leading-relaxed">
-                Download the latest routine, checkmarks, and time logs from Google Drive onto this device.
-              </p>
-              <div className="text-[10px] opacity-50 uppercase tracking-wide">
-                → Use when you first open this device to get changes made on your other device.
-              </div>
-            </div>
-          </button>
+            </button>
+          </div>
 
-          {/* Option 2: UPLOAD TO CLOUD */}
-          <button
-            onClick={handleUploadClick}
-            disabled={isBusy}
-            className={`w-full border-2 border-white p-4 text-left cursor-pointer transition-none disabled:opacity-50 group flex items-start gap-3 shadow-md ${
-              hasConfiguredUrl ? 'bg-white text-black hover:bg-white/90' : 'bg-white/30 text-white hover:bg-white hover:text-black'
-            }`}
-          >
-            <span className="text-xl font-bold leading-none mt-0.5 group-hover:-translate-y-0.5 transition-transform">
-              ⬆
-            </span>
-            <div className="flex-1 space-y-1">
-              <div className="text-xs md:text-sm font-black uppercase tracking-wider flex items-center justify-between">
-                <span>[UPLOAD TO CLOUD] (PUSH)</span>
-                <span className="text-[10px] border border-black/50 px-1.5 py-0.2 font-normal opacity-80">
-                  DONE EDITING
-                </span>
-              </div>
-              <p className="text-[11px] opacity-80 leading-relaxed">
-                Upload your current routine, checkmarks, and time logs from this device to Google Drive.
-              </p>
-              <div className="text-[10px] opacity-70 uppercase tracking-wide">
-                → Use when you finish making changes on this device to update the cloud.
-              </div>
-            </div>
-          </button>
-        </div>
-
-        {/* Footer info */}
-        <div className="pt-2 border-t border-white/15 flex items-center justify-between text-[10px] opacity-60">
-          <span>Both actions ask for confirmation before modifying anything.</span>
-          <button
-            onClick={onClose}
-            disabled={isBusy}
-            className="underline uppercase cursor-pointer hover:opacity-100"
-          >
-            CLOSE
-          </button>
+          {/* Footer info */}
+          <div className="pt-2 border-t border-[var(--rt-border)] flex items-center justify-between text-[10px] rt-muted">
+            <span>Both actions ask for confirmation before modifying anything.</span>
+            <button
+              onClick={onClose}
+              disabled={isBusy}
+              className="underline uppercase cursor-pointer hover:text-[var(--rt-text)]"
+            >
+              CLOSE
+            </button>
+          </div>
         </div>
       </div>
     </div>
